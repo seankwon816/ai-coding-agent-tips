@@ -77,7 +77,7 @@ python3 scripts/audit_agent_configs.py .
 | [Cost, Context & Token Control](#cost-context--token-control) | 8 | Model routing, compaction thresholds, loop caps, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 8 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
 
-## Verified Field Fixes (31)
+## Verified Field Fixes (32)
 
 ### Security & Sandboxing
 
@@ -116,6 +116,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Scope ANTHROPIC_API_KEY inline to spend monthly Claude API credits with claude -p](tips/scope-anthropic-api-key-inline-for-monthly-credits.md) | Monthly API credits expire unused while a global `ANTHROPIC_API_KEY` overrides your interactive subscription |
 | Any agent | [Cut AI input token bloat by 80% with clean Markdown](tips/convert-raw-html-and-pdfs-to-clean-markdown.md) | Pasting raw HTML web pages or uploading text-heavy PDFs directly into an AI coding agent burns most of your context window on layout noise instead of facts |
 | Claude Code | [Pin Claude Code promptCacheTtl to 1h when sessions spill into usage credits](tips/pin-claude-code-prompt-cache-ttl-for-usage-credits.md) | Subscription overage credits and subagents drop Claude Code prompt cache TTL from 1h to 5m, triggering cold uncached rebuilds after short breaks |
+| Claude / AGENTS.md | [Lock Claude Code permissions with deny rules instead of manual prompts](tips/lock-claude-code-permissions-deny-rules.md) | Clicking "Approve" on every coding agent prompt feels safe until repetition turns it into muscle memory |
 
 ### Workflow, Git & Prompt Hygiene
 
@@ -130,7 +131,7 @@ python3 scripts/audit_agent_configs.py .
 | Any agent | [Put a deterministic fail-before-fix proof gate ahead of human PR review](tips/deterministic-pr-proof-gates-review-bottlenecks.md) | 655-firm and 500k-dev studies show code review stalls and releases lag when vacuous agent PRs pass green CI |
 | Any agent | [Real AI agent vs. workflow: the 3-check architecture test](tips/real-ai-agent-vs-workflow-three-check-test.md) | Labeling a multi-step prompt chain an "agent" ships unpredictable loops where a fixed workflow is faster and safer |
 
-_Last checked: 2026-11-27_
+_Last checked: 2026-11-28_
 
 ## How each tip is written
 
