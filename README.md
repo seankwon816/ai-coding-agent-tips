@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-33-059669.svg)](#verified-field-fixes-33)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-34-059669.svg)](#verified-field-fixes-34)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 33 Fixes](#verified-field-fixes-33) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 34 Fixes](#verified-field-fixes-34) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -74,10 +74,10 @@ python3 scripts/audit_agent_configs.py .
 | --- | --- | --- |
 | [Security & Sandboxing](#security--sandboxing) | 9 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 8 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
-| [Cost, Context & Token Control](#cost-context--token-control) | 8 | Model routing, compaction thresholds, prompt cache TTL, loop caps, memory layering, Markdown cleanup |
+| [Cost, Context & Token Control](#cost-context--token-control) | 9 | Model routing, compaction thresholds, prompt cache TTL, loop caps, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 8 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
 
-## Verified Field Fixes (33)
+## Verified Field Fixes (34)
 
 ### Security & Sandboxing
 
@@ -118,6 +118,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Scope ANTHROPIC_API_KEY inline to spend monthly Claude API credits with claude -p](tips/scope-anthropic-api-key-inline-for-monthly-credits.md) | Monthly API credits expire unused while a global `ANTHROPIC_API_KEY` overrides your interactive subscription |
 | Any agent | [Cut AI input token bloat by 80% with clean Markdown](tips/convert-raw-html-and-pdfs-to-clean-markdown.md) | Pasting raw HTML web pages or uploading text-heavy PDFs directly into an AI coding agent burns most of your context window on layout noise instead of facts |
 | Claude Code | [Pin Claude Code promptCacheTtl to 1h when sessions spill into usage credits](tips/pin-claude-code-prompt-cache-ttl-for-usage-credits.md) | Subscription overage credits and subagents drop Claude Code prompt cache TTL from 1h to 5m, triggering cold uncached rebuilds after short breaks |
+| Claude / AGENTS.md | [Stop Claude Code auto-compact from wiping path rules with three commands](tips/stop-autocompact-rule-loss-3-commands.md) | On native 1M-window models, Claude Code waits until about 967K tokens to auto-compact by default |
 
 ### Workflow, Git & Prompt Hygiene
 
