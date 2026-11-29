@@ -12,6 +12,7 @@ Checks local project configuration files (read-only) for:
 8. Blanket wildcard permissions.allow rules (Bash, Bash(*), WebFetch(*), mcp__*, *) that remove action approval gates
 9. Auto-approval of all project MCP servers (enableAllProjectMcpServers: true) without reviewing tools/list
 10. Persistent ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN inside .claude/settings*.json env (overrides subscription login)
+11. Local .env files present alongside .claude/settings*.json without Read(...) rules in permissions.deny
 
 Usage:
   python3 scripts/audit_agent_configs.py [PATH] [--json]
@@ -21,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 from dataclasses import asdict, dataclass
+from fnmatch import fnmatch
 import json
 from pathlib import Path
 import re
@@ -482,11 +484,82 @@ def _check_mcp_skills_controls(rel: str, parsed: dict[str, object], findings: li
         )
 
 
+SAFE_ENV_TEMPLATE_SUFFIXES = {
+    "example",
+    "sample",
+    "template",
+    "dist",
+    "defaults",
+    "schema",
+}
+
+
+def _env_read_rule_covers(read_patterns: list[str], env_name: str) -> bool:
+    for raw_pat in read_patterns:
+        pat = raw_pat.strip()
+        if not pat:
+            continue
+        if pat.startswith("./"):
+            pat = pat[2:]
+        if pat.startswith("**/"):
+            pat = pat[3:]
+        if pat == env_name or fnmatch(env_name, pat):
+            return True
+    return False
+
+
+def _check_claude_env_deny_rules(
+    root: Path,
+    settings_rel_paths: list[str],
+    all_read_deny_patterns: list[str],
+    findings: list[Finding],
+) -> None:
+    if not settings_rel_paths:
+        return
+    env_files: list[str] = []
+    try:
+        entries = sorted(root.iterdir(), key=lambda p: p.name)
+    except OSError:
+        return
+    for entry in entries:
+        if not entry.is_file():
+            continue
+        name = entry.name
+        if name == ".env":
+            env_files.append(name)
+        elif name.startswith(".env."):
+            suffix = name[len(".env.") :].lower()
+            if suffix and suffix not in SAFE_ENV_TEMPLATE_SUFFIXES:
+                env_files.append(name)
+
+    if not env_files:
+        return
+
+    uncovered = [name for name in env_files if not _env_read_rule_covers(all_read_deny_patterns, name)]
+    if not uncovered:
+        return
+
+    primary_rel = ".claude/settings.json" if ".claude/settings.json" in settings_rel_paths else settings_rel_paths[0]
+    preview = ", ".join(uncovered[:4])
+    findings.append(
+        Finding(
+            code="CLAUDE_ENV_READ_NOT_DENIED",
+            severity="MEDIUM",
+            file=primary_rel,
+            summary=f"Repo contains {preview} without matching Read(...) rules in permissions.deny; prompt instructions alone do not block built-in Read.",
+            fix="Add 'Read(./.env)' and 'Read(./.env.*)' to permissions.deny in .claude/settings.json.",
+        )
+    )
+
+
 def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
+    found_settings: list[str] = []
+    all_read_deny_patterns: list[str] = []
     for rel in (".claude/settings.local.json", ".claude/settings.json"):
         cfg_path = root / rel
         if not cfg_path.is_file():
             continue
+        found_settings.append(rel)
         raw_text = cfg_path.read_text(encoding="utf-8", errors="ignore")
         parsed: object = None
         strings_to_scan: list[str]
@@ -501,6 +574,13 @@ def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
             strings_to_scan = raw_text.splitlines()
 
         if isinstance(parsed, dict):
+            perms_obj = parsed.get("permissions")
+            if isinstance(perms_obj, dict) and isinstance(perms_obj.get("deny"), list):
+                for rule in perms_obj["deny"]:
+                    if isinstance(rule, str):
+                        rm = re.match(r"^Read\((.+)\)$", rule.strip())
+                        if rm:
+                            all_read_deny_patterns.append(rm.group(1).strip())
             _check_claude_hooks(rel, parsed, findings)
             _check_claude_compact_window(rel, parsed, findings)
             _check_claude_prompt_cache(rel, parsed, findings)
@@ -552,6 +632,8 @@ def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
                     fix="Run /permissions in Claude Code, remove literal secret allow rules, and pass $ENV_VAR names instead.",
                 )
             )
+
+    _check_claude_env_deny_rules(root, found_settings, all_read_deny_patterns, findings)
 
 
 def _check_ignore_files(root: Path, findings: list[Finding]) -> None:

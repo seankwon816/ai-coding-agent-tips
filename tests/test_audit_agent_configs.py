@@ -303,6 +303,46 @@ class AuditAgentConfigsTest(unittest.TestCase):
         self.assertNotIn("INVALID_PROMPT_CACHE_TTL", codes)
         self.assertNotIn("PROMPT_CACHING_DISABLED", codes)
 
+    def test_env_file_without_permissions_deny_flagged(self) -> None:
+        def setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n.env\n", encoding="utf-8")
+            (root / ".env").write_text("DATABASE_URL=postgres://localhost/app\n", encoding="utf-8")
+            (root / ".env.local").write_text("API_KEY=placeholder\n", encoding="utf-8")
+            (root / ".env.example").write_text("API_KEY=\n", encoding="utf-8")
+            (root / ".claude" / "settings.json").write_text(
+                json.dumps({"permissions": {"allow": ["Bash(git status)"]}}),
+                encoding="utf-8",
+            )
+
+        res = self._audit(setup)
+        codes = self._codes(res)
+        self.assertIn("CLAUDE_ENV_READ_NOT_DENIED", codes)
+        env_finding = next(f for f in res["findings"] if f["code"] == "CLAUDE_ENV_READ_NOT_DENIED")
+        self.assertIn(".env", env_finding["summary"])
+        self.assertNotIn(".env.example", env_finding["summary"])
+
+    def test_env_file_with_permissions_deny_passes(self) -> None:
+        def setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n.env\n", encoding="utf-8")
+            (root / ".env").write_text("DATABASE_URL=postgres://localhost/app\n", encoding="utf-8")
+            (root / ".env.local").write_text("API_KEY=placeholder\n", encoding="utf-8")
+            (root / ".claude" / "settings.json").write_text(
+                json.dumps(
+                    {
+                        "permissions": {
+                            "deny": ["Read(./.env)", "Read(./.env.*)"],
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+        res = self._audit(setup)
+        codes = self._codes(res)
+        self.assertNotIn("CLAUDE_ENV_READ_NOT_DENIED", codes)
+
     def test_cli_json_mode_and_exit_codes(self) -> None:
         proc = subprocess.run(
             [sys.executable, str(SCRIPT_PATH), "--json", str(REPO_ROOT)],
