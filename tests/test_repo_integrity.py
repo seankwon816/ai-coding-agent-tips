@@ -26,6 +26,41 @@ class RepoIntegrityTest(unittest.TestCase):
         self.assertIsNotNone(m_count, "README.md must display total verified tip count")
         self.assertEqual(int(m_count.group(1)), len(tip_files))
 
+    def test_readme_topic_index_and_badges_match_sections(self) -> None:
+        readme = README_PATH.read_text(encoding="utf-8")
+        tip_count = sum(1 for p in TIPS_DIR.glob("*.md") if not p.name.startswith("_"))
+
+        m_badge = re.search(r"Verified_Fixes-(\d+)-059669\.svg\)\]\(#verified-field-fixes-(\d+)\)", readme)
+        self.assertIsNotNone(m_badge, "README.md Verified Fixes badge missing or malformed")
+        self.assertEqual(int(m_badge.group(1)), tip_count)
+        self.assertEqual(int(m_badge.group(2)), tip_count)
+
+        m_nav = re.search(r"\[All (\d+) Fixes\]\(#verified-field-fixes-(\d+)\)", readme)
+        self.assertIsNotNone(m_nav, "README.md All Fixes nav link missing or malformed")
+        self.assertEqual(int(m_nav.group(1)), tip_count)
+        self.assertEqual(int(m_nav.group(2)), tip_count)
+
+        actual_counts: dict[str, int] = {}
+        for sec in re.split(r"(?m)^### ", readme)[1:]:
+            title = sec.splitlines()[0].strip()
+            rows = [
+                ln
+                for ln in sec.splitlines()
+                if ln.strip().startswith("|")
+                and not ln.strip().startswith("| Area |")
+                and not ln.strip().startswith("|---")
+            ]
+            actual_counts[title] = len(rows)
+
+        topic_block_m = re.search(r"(?ms)^## Browse by Topic\s+(.*?)(?=^## )", readme)
+        self.assertIsNotNone(topic_block_m, "README.md Browse by Topic section missing")
+        topic_counts: dict[str, int] = {}
+        for m in re.finditer(r"(?m)^\|\s*\[([^\]]+)\]\(#[^)]+\)\s*\|\s*(\d+)\s*\|", topic_block_m.group(1)):
+            topic_counts[m.group(1).strip()] = int(m.group(2))
+
+        self.assertEqual(topic_counts, actual_counts, "Browse by Topic counts must match category table row counts")
+        self.assertEqual(sum(topic_counts.values()), tip_count)
+
     def test_readme_rule_count_matches_auditor(self) -> None:
         auditor_src = AUDITOR_PATH.read_text(encoding="utf-8")
         unique_rules = sorted(set(RULE_CODE_RE.findall(auditor_src)))

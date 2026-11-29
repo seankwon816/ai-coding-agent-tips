@@ -10,9 +10,10 @@ Checks local project configuration files (read-only) for:
 6. Blocking Claude Code hooks using non-blocking exit 1 or out-of-range autoCompactWindow values
 7. Claude Code sandbox gaps: unmirrored filesystem.denyRead paths (bypassed by built-in Read), allowUnsandboxedCommands/excludedCommands escape hatches, and bypassPermissions defaults
 8. Blanket wildcard permissions.allow rules (Bash, Bash(*), WebFetch(*), mcp__*, *) that remove action approval gates
-9. Auto-approval of all project MCP servers (enableAllProjectMcpServers: true) without reviewing tools/list
+9. Auto-approval of all project MCP servers (enableAllProjectMcpServers: true) and unsafe MCP skill/resource rules (wildcard Skill(mcp__*) allows or unblocked ReadMcpResourceTool)
 10. Persistent ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN inside .claude/settings*.json env (overrides subscription login)
-11. Local .env files present alongside .claude/settings*.json without Read(...) rules in permissions.deny
+11. Invalid or overridden promptCacheTtl / subagentPromptCacheTtl values and lingering DISABLE_PROMPT_CACHING* flags
+12. Local .env files present alongside .claude/settings*.json without Read(...) rules in permissions.deny
 
 Usage:
   python3 scripts/audit_agent_configs.py [PATH] [--json]
