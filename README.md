@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-32-059669.svg)](#verified-field-fixes-32)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-33-059669.svg)](#verified-field-fixes-33)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 32 Fixes](#verified-field-fixes-32) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 33 Fixes](#verified-field-fixes-33) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -72,12 +72,12 @@ python3 scripts/audit_agent_configs.py .
 
 | Category | Fixes | Focus |
 | --- | --- | --- |
-| [Security & Sandboxing](#security--sandboxing) | 8 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
+| [Security & Sandboxing](#security--sandboxing) | 9 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 8 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
 | [Cost, Context & Token Control](#cost-context--token-control) | 8 | Model routing, compaction thresholds, prompt cache TTL, loop caps, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 8 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
 
-## Verified Field Fixes (32)
+## Verified Field Fixes (33)
 
 ### Security & Sandboxing
 
@@ -91,6 +91,7 @@ python3 scripts/audit_agent_configs.py .
 | Python / Security | [Audit site-packages .pth startup hooks in coding-agent Python environments](tips/audit-python-pth-startup-hooks.md) | Compromised Python wheels (`agent-framework` 1.26.1/1.26.2) harvest keys via `.pth` hooks even without import |
 | Claude Code | [Verify AI-generated code with three pre-merge gates](tips/verify-ai-generated-code-with-three-gates.md) | AI coding agents often produce code that compiles cleanly yet ships security defects or quiet structural bloat |
 | Claude / AGENTS.md | [Lock Claude Code permissions with deny rules instead of manual prompts](tips/lock-claude-code-permissions-deny-rules.md) | Manual permission clicks catch only 13.6% of dangerous commands; pair Auto Mode with hard `permissions.deny` rules |
+| Claude / AGENTS.md | [Lock agent rules and skills folders against self-edits with permissions.deny and immutable flags](tips/lock-agent-rules-and-skills-against-self-edits.md) | Combine permissions.deny rules for rule files and chflags/chattr with OS immutable flags so coding agents cannot silently overwrite AGENTS.md or drop new skills |
 
 ### MCP Servers & Tool Interfaces
 
