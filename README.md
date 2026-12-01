@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-35-059669.svg)](#verified-field-fixes-35)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-36-059669.svg)](#verified-field-fixes-36)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 35 Fixes](#verified-field-fixes-35) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 36 Fixes](#verified-field-fixes-36) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -73,11 +73,11 @@ python3 scripts/audit_agent_configs.py .
 | Category | Fixes | Focus |
 | --- | --- | --- |
 | [Security & Sandboxing](#security--sandboxing) | 10 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
-| [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 8 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
+| [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 9 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
 | [Cost, Context & Token Control](#cost-context--token-control) | 9 | Model routing, compaction thresholds, prompt cache TTL, loop caps, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 8 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
 
-## Verified Field Fixes (35)
+## Verified Field Fixes (36)
 
 ### Security & Sandboxing
 
@@ -106,6 +106,7 @@ python3 scripts/audit_agent_configs.py .
 | MCP | [Trim agent tool results to a 5-field allowlist to raise solve rate and cut token spend](tips/trim-agent-tool-results-field-allowlist.md) | Raw REST or MCP list JSON payloads flood context with URLs, avatars, and nested metadata |
 | MCP | [Cut MCP tool overhead by 85% with three setup rules](tips/cut-mcp-tool-overhead-with-three-rules.md) | Loading 5+ MCP servers globally injects ~72K-77K schema tokens upfront and drops tool selection accuracy to 49% |
 | Claude Code | [Gate both MCP skill loads and ReadMcpResourceTool for remote servers](tips/gate-mcp-skills-and-resources-read.md) | Denying MCP skills leaves raw `resources/read` open, and SEP-2640 SHA-256 digests are unsigned |
+| MCP | [Handle stateless MCP 2026-07-28 Streamable HTTP, SSE proxy timeouts, and mirrored headers](tips/mcp-streamable-http-2026-07-28-stateless-sse-headers.md) | MCP 2026-07-28 Streamable HTTP removes Mcp-Session-Id and Last-Event-ID, cancels calls on SSE disconnect, and requires mirrored headers (-32020) |
 
 ### Cost, Context & Token Control
 
