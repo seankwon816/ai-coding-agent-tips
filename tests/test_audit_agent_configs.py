@@ -355,5 +355,76 @@ class AuditAgentConfigsTest(unittest.TestCase):
         self.assertEqual(payload["finding_count"], 0)
 
 
+    def test_misplaced_top_level_worktree_keys_flagged_and_nested_passes(self) -> None:
+        def bad_setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+            (root / ".claude" / "settings.json").write_text(
+                json.dumps({"bgIsolation": "none", "baseRef": "head"}),
+                encoding="utf-8",
+            )
+
+        res_bad = self._audit(bad_setup)
+        self.assertIn("CLAUDE_MISPLACED_WORKTREE_KEY", self._codes(res_bad))
+
+        def good_setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+            (root / ".claude" / "settings.json").write_text(
+                json.dumps({"worktree": {"bgIsolation": "none", "baseRef": "head"}}),
+                encoding="utf-8",
+            )
+
+        res_good = self._audit(good_setup)
+        self.assertNotIn("CLAUDE_MISPLACED_WORKTREE_KEY", self._codes(res_good))
+
+    def test_pretooluse_blocking_hook_missing_onfailure_block_flagged(self) -> None:
+        def bad_setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+            (root / ".claude" / "settings.json").write_text(
+                json.dumps(
+                    {
+                        "hooks": {
+                            "PreToolUse": [
+                                {"hooks": [{"type": "command", "command": "python3 guard.py || exit 2"}]}
+                            ]
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+        res_bad = self._audit(bad_setup)
+        self.assertIn("PRETOOLUSE_MISSING_ONFAILURE_BLOCK", self._codes(res_bad))
+
+        def good_setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+            (root / ".claude" / "settings.json").write_text(
+                json.dumps(
+                    {
+                        "hooks": {
+                            "PreToolUse": [
+                                {
+                                    "hooks": [
+                                        {
+                                            "type": "command",
+                                            "command": "python3 guard.py || exit 2",
+                                            "onFailure": "block",
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+        res_good = self._audit(good_setup)
+        self.assertNotIn("PRETOOLUSE_MISSING_ONFAILURE_BLOCK", self._codes(res_good))
+
+
 if __name__ == "__main__":
     unittest.main()

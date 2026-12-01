@@ -187,6 +187,38 @@ def _check_claude_hooks(rel: str, parsed: dict[str, object], findings: list[Find
                             fix="Replace 'exit 1' with '1>&2 || exit 2' (or set onFailure to 'block') so failing gates stop the action.",
                         )
                     )
+                elif (
+                    event == "PreToolUse"
+                    and "onFailure" not in hook
+                    and (HOOK_EXIT2_RE.search(cmd) or "permissionDecision" in cmd)
+                ):
+                    findings.append(
+                        Finding(
+                            code="PRETOOLUSE_MISSING_ONFAILURE_BLOCK",
+                            severity="MEDIUM",
+                            file=rel,
+                            summary=f"{rel} PreToolUse blocking hook omits onFailure:'block'; if the hook script crashes or times out with exit != 2, Claude Code fails open.",
+                            fix="Add \"onFailure\": \"block\" to PreToolUse enforcement hooks so unexpected script crashes block the tool call.",
+                        )
+                    )
+
+
+MISPLACED_TOP_LEVEL_WORKTREE_KEYS = ("bgIsolation", "baseRef")
+
+
+def _check_claude_worktree_nesting(rel: str, parsed: dict[str, object], findings: list[Finding]) -> None:
+    bad_keys = [k for k in MISPLACED_TOP_LEVEL_WORKTREE_KEYS if k in parsed]
+    if bad_keys:
+        joined = ", ".join(bad_keys)
+        findings.append(
+            Finding(
+                code="CLAUDE_MISPLACED_WORKTREE_KEY",
+                severity="MEDIUM",
+                file=rel,
+                summary=f"{rel} places {joined} at the top level, where Claude Code ignores it instead of reading worktree.{bad_keys[0]}.",
+                fix="Move bgIsolation and baseRef inside a nested \"worktree\": { ... } object in settings.json.",
+            )
+        )
 
 
 def _check_claude_compact_window(rel: str, parsed: dict[str, object], findings: list[Finding]) -> None:
@@ -583,6 +615,7 @@ def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
                         if rm:
                             all_read_deny_patterns.append(rm.group(1).strip())
             _check_claude_hooks(rel, parsed, findings)
+            _check_claude_worktree_nesting(rel, parsed, findings)
             _check_claude_compact_window(rel, parsed, findings)
             _check_claude_prompt_cache(rel, parsed, findings)
             _check_claude_sandbox(rel, parsed, findings)

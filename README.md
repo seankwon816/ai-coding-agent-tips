@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-36-059669.svg)](#verified-field-fixes-36)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-38-059669.svg)](#verified-field-fixes-38)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 36 Fixes](#verified-field-fixes-36) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 38 Fixes](#verified-field-fixes-38) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -38,7 +38,7 @@ python3 scripts/audit_agent_configs.py .
 ```
 
 <details>
-<summary>What the auditor checks (22 built-in rules)</summary>
+<summary>What the auditor checks (24 built-in rules)</summary>
 
 - **Secrets & leak hygiene**: inline API keys/tokens in `.claude/settings*.json` and `.mcp.json` (redacted in output), `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` set inside `.claude/settings*.json` env blocks, missing `.claude/` in `.gitignore`, Dockerfile `COPY/ADD . .` without `.dockerignore` exclusions.
 - **Sandbox & approval gates**: `permissions.defaultMode: "bypassPermissions"`, blanket `permissions.allow` wildcards (`*`, `Bash(*)`, `WebFetch(*)`, `mcp__*`), `sandbox.filesystem.denyRead` not mirrored in `permissions.deny`, missing `allowUnsandboxedCommands: false`, broad `sandbox.excludedCommands`, and local `.env` files missing `Read(./.env)` / `Read(./.env.*)` rules in `permissions.deny`.
@@ -75,9 +75,9 @@ python3 scripts/audit_agent_configs.py .
 | [Security & Sandboxing](#security--sandboxing) | 10 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 9 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
 | [Cost, Context & Token Control](#cost-context--token-control) | 9 | Model routing, compaction thresholds, prompt cache TTL, loop caps, memory layering, Markdown cleanup |
-| [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 8 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
+| [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 10 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
 
-## Verified Field Fixes (36)
+## Verified Field Fixes (38)
 
 ### Security & Sandboxing
 
@@ -134,8 +134,10 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Block unfinished agent edits with Stop hook exit code 2 before PR review](tips/stop-hook-exit-2-pre-review-gates.md) | AI coding PRs are 154% larger and carry up to 2.74x more security flaws, stalling human code review |
 | Any agent | [Put a deterministic fail-before-fix proof gate ahead of human PR review](tips/deterministic-pr-proof-gates-review-bottlenecks.md) | 655-firm and 500k-dev studies show code review stalls and releases lag when vacuous agent PRs pass green CI |
 | Any agent | [Real AI agent vs. workflow: the 3-check architecture test](tips/real-ai-agent-vs-workflow-three-check-test.md) | Labeling a multi-step prompt chain an "agent" ships unpredictable loops where a fixed workflow is faster and safer |
+| Claude Code | [Nest worktree.bgIsolation inside the worktree object in settings.json](tips/nest-worktree-bg-isolation-settings.md) | Top-level `bgIsolation` and `baseRef` keys are ignored unless nested inside `"worktree": { ... }` |
+| Any agent / Git | [Verify base commit OIDs and run git apply --check before applying delayed agent edits](tips/base-hash-diff-verification.md) | Cached full-file agent writes clobber concurrent commits unless checked with `git apply --check` and `git update-ref` CAS |
 
-_Last checked: 2026-11-30_
+_Last checked: 2026-12-01_
 
 ## How each tip is written
 
