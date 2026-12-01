@@ -1,5 +1,7 @@
 # Batch browser MCP form fills and return DOM deltas to cut replay tokens
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** MCP specification 2025-06-18, Claude Code env vars docs, and tiktoken browser benchmark, 2026-11-17
 
 ## What goes wrong

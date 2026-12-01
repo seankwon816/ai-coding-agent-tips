@@ -1,5 +1,7 @@
 # Enforce hard tool and approval gates instead of relying on prompt-injection filters
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Plain-table agent hijack evaluation and Claude Code permissions docs, 2026-11-20
 
 ## What goes wrong

@@ -1,5 +1,7 @@
 # Cut MCP tool overhead by 85% with three setup rules
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Anthropic Engineering (Nov 4 & Nov 24, 2025) and Model Context Protocol Specification, 2026-11-25
 
 ## What goes wrong

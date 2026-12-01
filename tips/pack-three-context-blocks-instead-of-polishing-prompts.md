@@ -1,5 +1,7 @@
 # Pack three context blocks instead of polishing prompt wording
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Anthropic Engineering context engineering guide and Lewis et al. (NeurIPS 2020), 2026-11-23
 
 ## What goes wrong

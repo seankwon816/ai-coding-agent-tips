@@ -1,5 +1,7 @@
 # Lock down MCP servers with headersHelper, allowlists, and strict-mcp-config
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** MCPTox (arXiv:2508.14925), Anthropic Engineering, and Claude Code MCP docs, 2026-11-18
 
 ## What goes wrong

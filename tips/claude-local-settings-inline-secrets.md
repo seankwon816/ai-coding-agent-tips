@@ -1,5 +1,7 @@
 # Clicking "Yes, and don't ask again" writes inline API keys to .claude/settings.local.json
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Claude Code permissions & settings docs and GitGuardian scan, 2026-11-16
 
 ## What goes wrong

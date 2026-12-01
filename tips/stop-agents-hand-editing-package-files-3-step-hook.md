@@ -1,5 +1,7 @@
 # Stop coding agents from pinning stale package versions with a 3-step hook playbook
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** arXiv:2611.23314 (YUL: Bringing Software Supply Chain Security to Coding Agents) and Claude Code Official Docs (Hooks Guide), 2026-11-30
 
 ## What goes wrong

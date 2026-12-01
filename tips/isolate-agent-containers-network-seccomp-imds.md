@@ -1,5 +1,7 @@
 # Isolate coding-agent containers with --network none, --read-only, and seccomp
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Docker container run / seccomp docs, AWS EC2 IMDSv2 docs, and Cohere open-weight model investigation, 2026-11-21
 
 ## What goes wrong

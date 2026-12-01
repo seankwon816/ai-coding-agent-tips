@@ -1,5 +1,7 @@
 # Block unfinished agent edits with Stop hook exit code 2 before PR review
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Claude Code hooks & best practices docs, Faros AI, CodeRabbit, and DORA reports, 2026-11-17
 
 ## What goes wrong

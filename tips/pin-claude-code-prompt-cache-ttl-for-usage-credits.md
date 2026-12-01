@@ -1,5 +1,7 @@
 # Pin Claude Code promptCacheTtl to 1h when sessions spill into usage credits
 
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+
 **Checked on:** Claude Code Prompt Caching Docs and Settings Reference, 2026-11-27
 
 ## What goes wrong
