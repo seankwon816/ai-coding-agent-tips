@@ -39,7 +39,9 @@ In `arXiv:2610.14216`, path-scoped `.claude/rules/*.md` files with YAML `paths:`
 
 - https://arxiv.org/abs/2602.11988: "Surprisingly, we find that providing context files does not generally improve task success rates, while increasing inference cost by over 20% on average."
 - https://arxiv.org/html/2602.11988: "cost increase of 20% and 23% on average, respectively (see Table 2 )."
-- https://arxiv.org/html/2610.14216: "An always-on candidate, a skill listed on every turn, was listed in 198 attempts, likewise in its own sweeps and in the gate test, and opened in none of them." / "the evolved harness beats a harness with no skills or rules by +55.0 points of pass rate (95% CI [+34.1, +74.1], permutation p = 0.0001" / "Always-on characters, in that order: 559, 2,519 and 728."
+- https://arxiv.org/html/2610.14216: "An always-on candidate, a skill listed on every turn, was listed in 198 attempts, likewise in its own sweeps and in the gate test, and opened in none of them."
+- https://arxiv.org/html/2610.14216: "the evolved harness beats a harness with no skills or rules by +55.0 points of pass rate (95% CI [+34.1, +74.1], permutation p = 0.0001"
+- https://arxiv.org/html/2610.14216: "Always-on characters, in that order: 559, 2,519 and 728."
 - https://code.claude.com/docs/en/memory: "Nested CLAUDE.md files in subdirectories and rules with paths: frontmatter load again on demand."
 
 ---
