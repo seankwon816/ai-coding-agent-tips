@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-39-059669.svg)](#verified-field-fixes-39)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-40-059669.svg)](#verified-field-fixes-40)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 39 Fixes](#verified-field-fixes-39) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 40 Fixes](#verified-field-fixes-40) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -74,10 +74,10 @@ python3 scripts/audit_agent_configs.py .
 | --- | --- | --- |
 | [Security & Sandboxing](#security--sandboxing) | 10 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 9 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
-| [Cost, Context & Token Control](#cost-context--token-control) | 10 | Model routing, compaction thresholds, prompt cache TTL, loop caps, path-scoped rules, memory layering, Markdown cleanup |
+| [Cost, Context & Token Control](#cost-context--token-control) | 11 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, loop caps, path-scoped rules, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 10 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
 
-## Verified Field Fixes (39)
+## Verified Field Fixes (40)
 
 ### Security & Sandboxing
 
@@ -122,6 +122,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Pin Claude Code promptCacheTtl to 1h when sessions spill into usage credits](tips/pin-claude-code-prompt-cache-ttl-for-usage-credits.md) | Subscription overage credits and subagents drop Claude Code prompt cache TTL from 1h to 5m, triggering cold uncached rebuilds after short breaks |
 | Claude / AGENTS.md | [Stop Claude Code auto-compact from wiping path rules with three commands](tips/stop-autocompact-rule-loss-3-commands.md) | On native 1M-window models, Claude Code waits until about 967K tokens to auto-compact by default |
 | Claude / AGENTS.md | [Replace bloated AGENTS.md and CLAUDE.md files with path-scoped rules](tips/path-scoped-rules-cut-agents-md-cost.md) | Bloated root context files raise inference cost 20% to 23% with 0/198 always-on skill opens; `.claude/rules/*.md` with YAML `paths:` lifts pass rates +55.0 pts |
+| Claude / Codex | [Grep the session JSONL transcript after compaction instead of trusting summaries](tips/grep-session-jsonl-after-compaction.md) | Post-compaction summaries keep only 6% of exact details (22% to 35% recall); a 1-line `CLAUDE.md` `grep -F` rule lifts Haiku to 81% (12x cheaper) and Codex Sol to 94% |
 
 ### Workflow, Git & Prompt Hygiene
 
@@ -138,7 +139,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Nest worktree.bgIsolation inside the worktree object in settings.json](tips/nest-worktree-bg-isolation-settings.md) | Top-level `bgIsolation` and `baseRef` keys are ignored unless nested inside `"worktree": { ... }` |
 | Any agent / Git | [Verify base commit OIDs and run git apply --check before applying delayed agent edits](tips/base-hash-diff-verification.md) | Cached full-file agent writes clobber concurrent commits unless checked with `git apply --check` and `git update-ref` CAS |
 
-_Last checked: 2026-12-01_
+_Last checked: 2026-12-02_
 
 ## How each tip is written
 
