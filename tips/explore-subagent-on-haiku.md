@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
 
-**Checked on:** Claude Code docs, 2026-11-09
+**Checked on:** Claude Code docs, 2026-12-01
 
 ## What goes wrong
 
@@ -26,7 +26,7 @@ Find the files and code the task needs. Use Read, Grep, and Glob. Return short f
 ## Source
 
 - https://code.claude.com/docs/en/sub-agents: "A user or project subagent named `Explore` overrides the built-in and keeps its own `model` field, so define one with `model: haiku` to run exploration on a lower-cost model."
-- https://code.claude.com/docs/en/sub-agents: "Tools: read-only tools; Write and Edit are denied"
+- https://code.claude.com/docs/en/sub-agents: "Tools: includes Bash and MCP tools; excludes Edit, Write, and NotebookEdit"
 
 ---
 
