@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
 
-**Checked on:** Claude Code hooks & best practices docs, Faros AI, CodeRabbit, and DORA reports, 2026-11-17
+**Checked on:** Claude Code hooks & best practices docs, Faros AI, CodeRabbit, and DORA reports, 2026-12-03
 
 ## What goes wrong
 
@@ -45,7 +45,7 @@ python3 scripts/audit_agent_configs.py .
 - https://www.coderabbit.ai/blog/state-of-ai-vs-human-code-generation-report: "470 open-source GitHub pull requests...10.83 issues per PR...6.45 for human-only PRs...Security issues were up to 2.74"
 - https://dora.dev/ai/gen-ai-report/report/: "25% increase in AI adoption is associated with a 1.5% decrease in delivery throughput and a 7.2% decrease in delivery stability."
 - https://code.claude.com/docs/en/best-practices: "a `Stop` hook runs your script whenever Claude tries to end its turn, and sends Claude back to work if the script exits with code 2."
-- https://code.claude.com/docs/en/hooks: "Exit code 1 without valid JSON output is a non-blocking error unless the hook is one whose failure blocks the action, even though 1 is the conventional Unix failure code. If your hook is meant to enforce a policy, use `exit 2`."
+- https://code.claude.com/docs/en/hooks: "Exit code 1 without valid JSON output is a non-blocking error unless the hook is one whose failure blocks the action. To enforce a policy, use `exit 2`."
 - https://code.claude.com/docs/en/code-review-local: "Run `/code-review` in a Claude Code session to find bugs in your branch's changes"
 
 ---
