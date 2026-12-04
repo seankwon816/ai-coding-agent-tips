@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-40-059669.svg)](#verified-field-fixes-40)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-41-059669.svg)](#verified-field-fixes-41)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 40 Fixes](#verified-field-fixes-40) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 41 Fixes](#verified-field-fixes-41) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -75,9 +75,9 @@ python3 scripts/audit_agent_configs.py .
 | [Security & Sandboxing](#security--sandboxing) | 10 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 9 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
 | [Cost, Context & Token Control](#cost-context--token-control) | 11 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, loop caps, path-scoped rules, memory layering, Markdown cleanup |
-| [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 10 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates |
+| [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 11 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts |
 
-## Verified Field Fixes (40)
+## Verified Field Fixes (41)
 
 ### Security & Sandboxing
 
@@ -138,8 +138,9 @@ python3 scripts/audit_agent_configs.py .
 | Any agent | [Real AI agent vs. workflow: the 3-check architecture test](tips/real-ai-agent-vs-workflow-three-check-test.md) | Labeling a multi-step prompt chain an "agent" ships unpredictable loops where a fixed workflow is faster and safer |
 | Claude Code | [Nest worktree.bgIsolation inside the worktree object in settings.json](tips/nest-worktree-bg-isolation-settings.md) | Top-level `bgIsolation` and `baseRef` keys are ignored unless nested inside `"worktree": { ... }` |
 | Any agent / Git | [Verify base commit OIDs and run git apply --check before applying delayed agent edits](tips/base-hash-diff-verification.md) | Cached full-file agent writes clobber concurrent commits unless checked with `git apply --check` and `git update-ref` CAS |
+| Any agent | [Replace "think step by step" prompts with a 3-line Goal + Check + Stop contract](tips/3-line-goal-check-stop-prompt.md) | OpenAI and Anthropic docs warn hand-scripted step-by-step prompts and negative rule walls can hinder reasoning models; define Goal, Check, and Stop instead |
 
-_Last checked: 2026-12-02_
+_Last checked: 2026-12-03_
 
 ## How each tip is written
 
