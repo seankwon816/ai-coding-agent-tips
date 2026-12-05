@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-42-059669.svg)](#verified-field-fixes-42)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-44-059669.svg)](#verified-field-fixes-44)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 42 Fixes](#verified-field-fixes-42) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 44 Fixes](#verified-field-fixes-44) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -72,12 +72,12 @@ python3 scripts/audit_agent_configs.py .
 
 | Category | Fixes | Focus |
 | --- | --- | --- |
-| [Security & Sandboxing](#security--sandboxing) | 10 | Inline secrets, deny rules, sandbox gaps, prompt-injection gates, container isolation, `.pth` hooks |
+| [Security & Sandboxing](#security--sandboxing) | 11 | Inline secrets, deny rules, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 9 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
 | [Cost, Context & Token Control](#cost-context--token-control) | 11 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, loop caps, path-scoped rules, memory layering, Markdown cleanup |
-| [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 12 | `AGENTS.md` precedence, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
+| [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 13 | `AGENTS.md` precedence & symlink traps, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
 
-## Verified Field Fixes (42)
+## Verified Field Fixes (44)
 
 ### Security & Sandboxing
 
@@ -93,6 +93,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude / AGENTS.md | [Lock Claude Code permissions with deny rules instead of manual prompts](tips/lock-claude-code-permissions-deny-rules.md) | Manual permission clicks catch only 13.6% of dangerous commands; pair Auto Mode with hard `permissions.deny` rules |
 | Claude / AGENTS.md | [Lock agent rules and skills folders against self-edits with permissions.deny and immutable flags](tips/lock-agent-rules-and-skills-against-self-edits.md) | Combine permissions.deny rules for rule files and chflags/chattr with OS immutable flags so coding agents cannot silently overwrite AGENTS.md or drop new skills |
 | Claude / AGENTS.md | [Stop coding agents from pinning stale package versions with a 3-step hook playbook](tips/stop-agents-hand-editing-package-files-3-step-hook.md) | Coding agents pinned stale dependencies in 29% to 39% of runs and 100% on GitHub Actions; enforce CLI installers, commit SHAs, and a PreToolUse exit 2 hook |
+| Codex / Claude Code | [Lock down Codex and Claude Code sandbox defaults, network proxy, and MCP boundaries](tips/codex-and-claude-code-sandbox-bypass-traps.md) | `sandbox_mode` silently overrides Codex `default_permissions`, domain rules require `features.network_proxy = true`, and MCP servers plus `Read`/`WebFetch` run outside shell sandboxes |
 
 ### MCP Servers & Tool Interfaces
 
@@ -140,6 +141,7 @@ python3 scripts/audit_agent_configs.py .
 | Any agent / Git | [Verify base commit OIDs and run git apply --check before applying delayed agent edits](tips/base-hash-diff-verification.md) | Cached full-file agent writes clobber concurrent commits unless checked with `git apply --check` and `git update-ref` CAS |
 | Any agent | [Replace "think step by step" prompts with a 3-line Goal + Check + Stop contract](tips/3-line-goal-check-stop-prompt.md) | OpenAI and Anthropic docs warn hand-scripted step-by-step prompts and negative rule walls can hinder reasoning models; define Goal, Check, and Stop instead |
 | Any agent / UI | [Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML](tips/a2ui-declarative-json-trusted-catalog.md) | Raw LLM HTML/JS streams risk XSS while plain chat traps users in 6-turn loops; Google A2UI streams validated JSON to native React, SwiftUI, and Flutter widgets |
+| Any agent / Git | [Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions](tips/avoid-git-symlinks-for-claude-md-and-agents-md.md) | Mode `120000` Git symlinks silently collapse to a 9-byte filename string when `core.symlinks=false`; use a tracked `100644` `@AGENTS.md` import stub instead |
 
 _Last checked: 2026-12-04_
 
