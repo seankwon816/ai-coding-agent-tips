@@ -425,6 +425,60 @@ class AuditAgentConfigsTest(unittest.TestCase):
         res_good = self._audit(good_setup)
         self.assertNotIn("PRETOOLUSE_MISSING_ONFAILURE_BLOCK", self._codes(res_good))
 
+    def test_cursor_hooks_fail_open_flagged_and_fail_closed_passes(self) -> None:
+        def bad_omitted_setup(root: Path) -> None:
+            (root / ".cursor").mkdir()
+            (root / ".cursor" / "hooks.json").write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "hooks": {
+                            "beforeShellExecution": [
+                                {"command": ".cursor/hooks/block-rm.sh", "timeout": 10}
+                            ],
+                            "beforeMCPExecution": [
+                                {"command": ".cursor/hooks/check-mcp.sh", "failClosed": False}
+                            ],
+                            "afterFileEdit": [
+                                {"command": ".cursor/hooks/log-edit.sh"}
+                            ],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+        res_bad = self._audit(bad_omitted_setup)
+        fail_open_findings = [f for f in res_bad["findings"] if f["code"] == "CURSOR_HOOK_FAIL_OPEN"]
+        self.assertEqual(len(fail_open_findings), 2)
+        severities = sorted(f["severity"] for f in fail_open_findings)
+        self.assertEqual(severities, ["HIGH", "MEDIUM"])
+
+        def good_setup(root: Path) -> None:
+            (root / ".cursor").mkdir()
+            (root / ".cursor" / "hooks.json").write_text(
+                json.dumps(
+                    {
+                        "version": 1,
+                        "hooks": {
+                            "beforeShellExecution": [
+                                {"command": ".cursor/hooks/block-rm.sh", "timeout": 10, "failClosed": True}
+                            ],
+                            "beforeMCPExecution": [
+                                {"command": ".cursor/hooks/check-mcp.sh", "failClosed": True}
+                            ],
+                            "afterFileEdit": [
+                                {"command": ".cursor/hooks/log-edit.sh"}
+                            ],
+                        },
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+        res_good = self._audit(good_setup)
+        self.assertNotIn("CURSOR_HOOK_FAIL_OPEN", self._codes(res_good))
+
 
 if __name__ == "__main__":
     unittest.main()

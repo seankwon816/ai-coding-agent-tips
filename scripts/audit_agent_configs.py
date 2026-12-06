@@ -14,6 +14,7 @@ Checks local project configuration files (read-only) for:
 10. Persistent ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN inside .claude/settings*.json env (overrides subscription login)
 11. Invalid or overridden promptCacheTtl / subagentPromptCacheTtl values and lingering DISABLE_PROMPT_CACHING* flags
 12. Local .env files present alongside .claude/settings*.json without Read(...) rules in permissions.deny
+13. Cursor/Grok Build .cursor/hooks.json gating hooks omitting failClosed: true (default fail-open) and .cursor/mcp.json hazards
 
 Usage:
   python3 scripts/audit_agent_configs.py [PATH] [--json]
@@ -64,6 +65,14 @@ BLOCKING_HOOK_EVENTS = (
     "TeammateIdle",
     "ConfigChange",
     "ElicitationResult",
+)
+CURSOR_BLOCKING_HOOK_EVENTS = (
+    "beforeShellExecution",
+    "beforeMCPExecution",
+    "beforeReadFile",
+    "beforeTabFileRead",
+    "beforeSubmitPrompt",
+    "preToolUse",
 )
 HOOK_EXIT1_RE = re.compile(r"(?:^|[;&|]\s*|\bthen\s+)exit\s+1\b")
 HOOK_EXIT2_RE = re.compile(r"\bexit\s+2\b")
@@ -823,10 +832,44 @@ def _check_prompt_and_mcp_files(root: Path, findings: list[Finding]) -> None:
                 )
             )
 
-    for rel in (".mcp.json", "mcp.json"):
+    for rel in (".mcp.json", "mcp.json", ".cursor/mcp.json"):
         fp = root / rel
         if fp.is_file():
             _check_mcp_file(rel, fp, findings)
+
+
+def _check_cursor_hooks(root: Path, findings: list[Finding]) -> None:
+    rel = ".cursor/hooks.json"
+    fp = root / rel
+    if not fp.is_file():
+        return
+    try:
+        parsed = json.loads(fp.read_text(encoding="utf-8", errors="ignore"))
+    except Exception:
+        return
+    if not isinstance(parsed, dict):
+        return
+    hooks = parsed.get("hooks")
+    if not isinstance(hooks, dict):
+        return
+    for event in CURSOR_BLOCKING_HOOK_EVENTS:
+        entries = hooks.get(event)
+        if not isinstance(entries, list):
+            continue
+        for hook in entries:
+            if not isinstance(hook, dict):
+                continue
+            fc = hook.get("failClosed")
+            if fc is not True:
+                findings.append(
+                    Finding(
+                        code="CURSOR_HOOK_FAIL_OPEN",
+                        severity="HIGH" if fc is False else "MEDIUM",
+                        file=rel,
+                        summary=f"{rel} {event} hook leaves failClosed unset or false, so crashes, timeouts, or non-zero exit codes other than 2 fail open and allow the action.",
+                        fix=f'Add "failClosed": true to the {event} hook entry in {rel} so unexpected hook errors block instead of allowing the action.',
+                    )
+                )
 
 
 def audit_directory(target: Path | str) -> dict[str, object]:
@@ -836,6 +879,7 @@ def audit_directory(target: Path | str) -> dict[str, object]:
         raise FileNotFoundError(f"Directory not found: {root}")
     findings: list[Finding] = []
     _check_claude_settings(root, findings)
+    _check_cursor_hooks(root, findings)
     _check_ignore_files(root, findings)
     _check_prompt_and_mcp_files(root, findings)
     return {

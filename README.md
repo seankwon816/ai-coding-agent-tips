@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-45-059669.svg)](#verified-field-fixes-45)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-46-059669.svg)](#verified-field-fixes-46)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 45 Fixes](#verified-field-fixes-45) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 46 Fixes](#verified-field-fixes-46) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -38,12 +38,12 @@ python3 scripts/audit_agent_configs.py .
 ```
 
 <details>
-<summary>What the auditor checks (24 built-in rules)</summary>
+<summary>What the auditor checks (25 built-in rules)</summary>
 
-- **Secrets & leak hygiene**: inline API keys/tokens in `.claude/settings*.json` and `.mcp.json` (redacted in output), `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` set inside `.claude/settings*.json` env blocks, missing `.claude/` in `.gitignore`, Dockerfile `COPY/ADD . .` without `.dockerignore` exclusions.
+- **Secrets & leak hygiene**: inline API keys/tokens in `.claude/settings*.json`, `.mcp.json`, and `.cursor/mcp.json` (redacted in output), `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` set inside `.claude/settings*.json` env blocks, missing `.claude/` in `.gitignore`, Dockerfile `COPY/ADD . .` without `.dockerignore` exclusions.
 - **Sandbox & approval gates**: `permissions.defaultMode: "bypassPermissions"`, blanket `permissions.allow` wildcards (`*`, `Bash(*)`, `WebFetch(*)`, `mcp__*`), `sandbox.filesystem.denyRead` not mirrored in `permissions.deny`, missing `allowUnsandboxedCommands: false`, broad `sandbox.excludedCommands`, and local `.env` files missing `Read(./.env)` / `Read(./.env.*)` rules in `permissions.deny`.
 - **MCP server safety**: `enableAllProjectMcpServers: true`, `0.0.0.0` wildcard bindings, unpinned `npx -y` packages without `@version`, wildcard `Skill(mcp__*)` allows, and MCP skill denials without `ReadMcpResourceTool` gating.
-- **Hooks, context & prompt hygiene**: blocking hooks using non-blocking `exit 1` instead of `exit 2`, out-of-range `autoCompactWindow` settings, invalid/overridden `promptCacheTtl` or `DISABLE_PROMPT_CACHING` flags, `CLAUDE.local.md` shadowing `AGENTS.md` without `@AGENTS.md`, codebase-ownership phrasing that triggers unrequested refactors.
+- **Hooks, context & prompt hygiene**: blocking Claude Code hooks using non-blocking `exit 1` instead of `exit 2`, `PreToolUse` hooks omitting `onFailure: "block"`, Cursor/Grok Build `.cursor/hooks.json` gating hooks omitting `failClosed: true` (default fail-open), out-of-range `autoCompactWindow` settings, invalid/overridden `promptCacheTtl` or `DISABLE_PROMPT_CACHING` flags, `CLAUDE.local.md` shadowing `AGENTS.md` without `@AGENTS.md`, codebase-ownership phrasing that triggers unrequested refactors.
 
 </details>
 
@@ -72,12 +72,12 @@ python3 scripts/audit_agent_configs.py .
 
 | Category | Fixes | Focus |
 | --- | --- | --- |
-| [Security & Sandboxing](#security--sandboxing) | 11 | Inline secrets, deny rules, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
+| [Security & Sandboxing](#security--sandboxing) | 12 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 10 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead |
 | [Cost, Context & Token Control](#cost-context--token-control) | 11 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, loop caps, path-scoped rules, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 13 | `AGENTS.md` precedence & symlink traps, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
 
-## Verified Field Fixes (45)
+## Verified Field Fixes (46)
 
 ### Security & Sandboxing
 
@@ -94,6 +94,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude / AGENTS.md | [Lock agent rules and skills folders against self-edits with permissions.deny and immutable flags](tips/lock-agent-rules-and-skills-against-self-edits.md) | Combine permissions.deny rules for rule files and chflags/chattr with OS immutable flags so coding agents cannot silently overwrite AGENTS.md or drop new skills |
 | Claude / AGENTS.md | [Stop coding agents from pinning stale package versions with a 3-step hook playbook](tips/stop-agents-hand-editing-package-files-3-step-hook.md) | Coding agents pinned stale dependencies in 29% to 39% of runs and 100% on GitHub Actions; enforce CLI installers, commit SHAs, and a PreToolUse exit 2 hook |
 | Codex / Claude Code | [Lock down Codex and Claude Code sandbox defaults, network proxy, and MCP boundaries](tips/codex-and-claude-code-sandbox-bypass-traps.md) | `sandbox_mode` silently overrides Codex `default_permissions`, domain rules require `features.network_proxy = true`, and MCP servers plus `Read`/`WebFetch` run outside shell sandboxes |
+| Cursor / Grok Build | [Set failClosed: true on Cursor and Grok Build gating hooks so guard errors block instead of failing open](tips/cursor-hooks-fail-closed-lockdown.md) | Pre-execution hooks in `.cursor/hooks.json` default to `failClosed: false`, letting shell, file-read, and MCP calls proceed when a guard script crashes or times out |
 
 ### MCP Servers & Tool Interfaces
 
