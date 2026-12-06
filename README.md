@@ -43,7 +43,7 @@ python3 scripts/audit_agent_configs.py .
 - **Secrets & leak hygiene**: inline API keys/tokens in `.claude/settings*.json`, `.mcp.json`, and `.cursor/mcp.json` (redacted in output), `ANTHROPIC_API_KEY` / `ANTHROPIC_AUTH_TOKEN` set inside `.claude/settings*.json` env blocks, missing `.claude/` in `.gitignore`, Dockerfile `COPY/ADD . .` without `.dockerignore` exclusions.
 - **Sandbox & approval gates**: `permissions.defaultMode: "bypassPermissions"`, blanket `permissions.allow` wildcards (`*`, `Bash(*)`, `WebFetch(*)`, `mcp__*`), `sandbox.filesystem.denyRead` not mirrored in `permissions.deny`, missing `allowUnsandboxedCommands: false`, broad `sandbox.excludedCommands`, and local `.env` files missing `Read(./.env)` / `Read(./.env.*)` rules in `permissions.deny`.
 - **MCP server safety**: `enableAllProjectMcpServers: true`, `0.0.0.0` wildcard bindings, unpinned `npx -y` packages without `@version`, wildcard `Skill(mcp__*)` allows, and MCP skill denials without `ReadMcpResourceTool` gating.
-- **Hooks, context & prompt hygiene**: blocking Claude Code hooks using non-blocking `exit 1` instead of `exit 2`, `PreToolUse` hooks omitting `onFailure: "block"`, Cursor/Grok Build `.cursor/hooks.json` gating hooks omitting `failClosed: true` (default fail-open), out-of-range `autoCompactWindow` settings, invalid/overridden `promptCacheTtl` or `DISABLE_PROMPT_CACHING` flags, `CLAUDE.local.md` shadowing `AGENTS.md` without `@AGENTS.md`, codebase-ownership phrasing that triggers unrequested refactors.
+- **Hooks, worktrees, context & prompt hygiene**: blocking Claude Code hooks using non-blocking `exit 1` instead of `exit 2`, `PreToolUse` hooks omitting `onFailure: "block"`, Cursor/Grok Build `.cursor/hooks.json` gating hooks omitting `failClosed: true` (default fail-open), top-level `bgIsolation` / `baseRef` keys not nested under `worktree` in `.claude/settings*.json`, out-of-range `autoCompactWindow` settings, invalid/overridden `promptCacheTtl` or `DISABLE_PROMPT_CACHING` flags, `CLAUDE.local.md` shadowing `AGENTS.md` without `@AGENTS.md`, and codebase-ownership phrasing that triggers unrequested refactors.
 
 </details>
 
@@ -145,7 +145,7 @@ python3 scripts/audit_agent_configs.py .
 | Any agent / UI | [Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML](tips/a2ui-declarative-json-trusted-catalog.md) | Raw LLM HTML/JS streams risk XSS while plain chat traps users in 6-turn loops; Google A2UI streams validated JSON to native React, SwiftUI, and Flutter widgets |
 | Any agent / Git | [Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions](tips/avoid-git-symlinks-for-claude-md-and-agents-md.md) | Mode `120000` Git symlinks silently collapse to a 9-byte filename string when `core.symlinks=false`; use a tracked `100644` `@AGENTS.md` import stub instead |
 
-_Last checked: 2026-12-05_
+_Last checked: 2026-12-06_
 
 ## How each tip is written
 
