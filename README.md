@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-49-059669.svg)](#verified-field-fixes-49)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-50-059669.svg)](#verified-field-fixes-50)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 49 Fixes](#verified-field-fixes-49) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 50 Fixes](#verified-field-fixes-50) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -72,12 +72,12 @@ python3 scripts/audit_agent_configs.py .
 
 | Category | Fixes | Focus |
 | --- | --- | --- |
-| [Security & Sandboxing](#security--sandboxing) | 12 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
+| [Security & Sandboxing](#security--sandboxing) | 13 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 11 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead, prompt-cache-safe `tools/list` sorting |
 | [Cost, Context & Token Control](#cost-context--token-control) | 13 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, agent team costs, local 4-bit MLX runtime, loop caps, path-scoped rules, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 13 | `AGENTS.md` precedence & symlink traps, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
 
-## Verified Field Fixes (49)
+## Verified Field Fixes (50)
 
 ### Security & Sandboxing
 
@@ -95,6 +95,7 @@ python3 scripts/audit_agent_configs.py .
 | Claude / AGENTS.md | [Stop coding agents from pinning stale package versions with a 3-step hook playbook](tips/stop-agents-hand-editing-package-files-3-step-hook.md) | Coding agents pinned stale dependencies in 29% to 39% of runs and 100% on GitHub Actions; enforce CLI installers, commit SHAs, and a PreToolUse exit 2 hook |
 | Codex / Claude Code | [Lock down Codex and Claude Code sandbox defaults, network proxy, and MCP boundaries](tips/codex-and-claude-code-sandbox-bypass-traps.md) | `sandbox_mode` silently overrides Codex `default_permissions`, domain rules require `features.network_proxy = true`, and MCP servers plus `Read`/`WebFetch` run outside shell sandboxes |
 | Cursor / Grok Build | [Set failClosed: true on Cursor and Grok Build gating hooks so guard errors block instead of failing open](tips/cursor-hooks-fail-closed-lockdown.md) | Pre-execution hooks in `.cursor/hooks.json` default to `failClosed: false`, letting shell, file-read, and MCP calls proceed when a guard script crashes or times out |
+| ChatGPT Dots | [Isolate ChatGPT Dots email workflows with Dotmail and draft-only rules](tips/chatgpt-dots-dotmail-draft-only-isolation.md) | Isolate ChatGPT Dots email workflows with a dedicated @dotmail.com address and draft-only Customize > Behavior rules |
 
 ### MCP Servers & Tool Interfaces
 
@@ -148,7 +149,7 @@ python3 scripts/audit_agent_configs.py .
 | Any agent / UI | [Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML](tips/a2ui-declarative-json-trusted-catalog.md) | Raw LLM HTML/JS streams risk XSS while plain chat traps users in 6-turn loops; Google A2UI streams validated JSON to native React, SwiftUI, and Flutter widgets |
 | Any agent / Git | [Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions](tips/avoid-git-symlinks-for-claude-md-and-agents-md.md) | Mode `120000` Git symlinks silently collapse to a 9-byte filename string when `core.symlinks=false`; use a tracked `100644` `@AGENTS.md` import stub instead |
 
-_Last checked: 2026-12-09_
+_Last checked: 2026-12-10_
 
 ## How each tip is written
 
