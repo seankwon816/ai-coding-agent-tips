@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
 
-**Checked on:** OpenAI Codex Permissions and Approvals/Security Docs and Claude Code Sandboxing Docs, 2026-12-04
+**Checked on:** OpenAI Codex Permissions and Approvals/Security Docs and Claude Code Sandboxing Docs, 2026-12-09
 
 ## What goes wrong
 
@@ -14,9 +14,9 @@ Three OpenAI Codex configuration traps break `[permissions.<name>]` profiles sil
 2. Setting `network.enabled = true` and listing `[permissions.<name>.network.domains]` does not start the proxy by itself. Without `[features] network_proxy = true`, commands get direct outbound network access and domain rules are ignored.
 3. On Linux, WSL, and native Windows (`MXC` or `elevated`), `deny` read globs such as `**/*.env` are enumerated when each sandboxed process starts. Matching files created afterward remain readable to that running process.
 
-In Claude Code, enabling the Bash sandbox restricts writes to the workspace and temp directory while reads still cover most of the machine, including `~/.ssh` and `~/.aws/credentials`. If startup sandbox dependency checks fail, Claude Code falls back to unsandboxed execution unless `sandbox.failIfUnavailable` is `true`.
+In Claude Code (v2.1.341+), enabling the Bash sandbox restricts writes to the workspace and hides common credential locations such as `~/.ssh` and `~/.aws` from sandboxed shell commands, while most of the rest of the machine plus credentials for npm, the GitHub CLI, Git over HTTPS, Docker, Kubernetes, environment variables, macOS Keychain, and `~/.claude.json` stay readable. Worse, the built-in `Read` tool, unsandboxed retries, and non-shell processes can still read `~/.ssh` and `~/.aws` unless mirrored in `permissions.deny`, and failed startup sandbox checks fall back to unsandboxed execution unless `sandbox.failIfUnavailable` is `true`.
 
-In both tools, the OS command sandbox and network proxy wrap spawned shell commands only. Built-in file and web tools (`Read`, `Edit`, `Write`, `WebFetch`, web search), local MCP servers, hooks, and browser or connector tool calls run outside the shell sandbox boundary.
+In both tools, the OS command sandbox and network proxy wrap spawned shell commands only. Built-in file and web tools (`Read`, `Edit`, `Write`, `WebFetch`, web search), local MCP servers, command hooks, and browser or connector tool calls run outside the shell sandbox boundary.
 
 ## Fix
 
@@ -76,8 +76,10 @@ When running untrusted repositories with local MCP servers, hooks, or built-in w
 - https://learn.chatgpt.com/docs/permissions.md: "Without an active proxy, profile domain rules do not restrict direct network access."
 - https://learn.chatgpt.com/docs/permissions.md: "On Linux, WSL, and native Windows with MXC or `elevated`, deny-read glob matches are enumerated when each sandboxed process starts. Matching files created afterward are not added to that process's deny list and remain readable if its other permissions allow access."
 - https://learn.chatgpt.com/docs/agent-approvals-security.md: "The network proxy filters scripts, programs, and child processes that run inside the local command sandbox. It does not filter web search, app or connector tool calls, MCP server connections, browser or Computer Use activity, Codex cloud tasks, or the client's model and authentication requests."
-- https://code.claude.com/docs/en/sandboxing.md: "Most of the machine, including credential files such as `~/.ssh` and `~/.aws/credentials`"
-- https://code.claude.com/docs/en/sandboxing.md: "The sandbox covers shell commands only. Claude's file tools, MCP servers, and hooks"
+- https://code.claude.com/docs/en/sandboxing.md: "Most of the machine, except [common credential locations](#credentials-hidden-by-default) such as `~/.ssh` and `~/.aws`"
+- https://code.claude.com/docs/en/sandboxing.md: "The sandbox covers shell commands only. Claude's file tools, MCP servers, and command hooks [run outside it](#what-runs-outside-the-sandbox)."
+- https://code.claude.com/docs/en/sandboxing.md: "The list applies only to sandboxed commands. Claude's Read tool, unsandboxed retries, and [other things that run outside the sandbox](#what-runs-outside-the-sandbox) can still read these locations."
+- https://code.claude.com/docs/en/sandboxing.md: "Credentials for npm, the GitHub CLI, Git over HTTPS, Docker, and Kubernetes stay readable, because everyday commands use them."
 - https://code.claude.com/docs/en/sandboxing.md: "A `denyRead` entry doesn't stop the Read tool, and `allowedDomains` doesn't limit WebFetch"
 
 ---
