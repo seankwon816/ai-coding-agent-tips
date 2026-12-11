@@ -1,6 +1,6 @@
 # Run 4-bit local models with Apple MLX unified memory on 16GB Macs
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Apple MLX Unified Memory Documentation, `ml-explore/mlx-lm` README, and LM Studio App Documentation, 2026-12-08
 

@@ -1,6 +1,6 @@
 # Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** A2UI Official Website (`a2ui.org`) and A2UI GitHub Repository (`a2ui-project/a2ui`, Apache 2.0), 2026-12-04
 

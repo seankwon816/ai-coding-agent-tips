@@ -1,6 +1,6 @@
 # Grep the session JSONL transcript after compaction instead of trusting summaries
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** arXiv:2611.39334v1 (You Don't Need Long Context, You Need the Record, 2026-11-29) and Claude Code Official Docs (Memory & CLAUDE.md), 2026-12-02
 

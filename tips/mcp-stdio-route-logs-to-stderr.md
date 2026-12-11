@@ -1,6 +1,6 @@
 # Route all MCP stdio server logs to stderr so stdout carries JSON-RPC only
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Model Context Protocol stdio transport specification, 2026-11-20
 

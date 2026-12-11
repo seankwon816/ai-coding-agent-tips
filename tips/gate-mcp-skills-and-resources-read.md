@@ -1,6 +1,6 @@
 # Gate both MCP skill loads and ReadMcpResourceTool for remote servers
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** MCP Skills Extension beta spec (SEP-2640) and Claude Code MCP docs, 2026-11-25
 

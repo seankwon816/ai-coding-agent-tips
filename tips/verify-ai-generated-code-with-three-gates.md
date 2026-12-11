@@ -1,6 +1,6 @@
 # Verify AI-generated code with three pre-merge gates
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Veracode 2025 GenAI Code Security Report (Jul 2025), GitClear 2025 AI Copilot Code Quality Report (Feb 2025), and Anthropic Claude Code Best Practices Docs, 2026-11-27
 

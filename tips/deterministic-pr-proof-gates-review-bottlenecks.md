@@ -1,6 +1,6 @@
 # Put a deterministic fail-before-fix proof gate ahead of human PR review
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Harvard 655-firm telemetry study, NBER w35275, Herbold et al. (arXiv:2610.20394), and ai-fix-verifier benchmarks, 2026-11-19
 

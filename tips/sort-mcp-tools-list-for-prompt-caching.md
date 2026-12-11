@@ -1,6 +1,6 @@
 # Sort MCP tools/list deterministically and set explicit ttlMs and cacheScope
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** MCP Specification (2026-07-28 `server/tools.md`, `server/utilities/caching.md`), Anthropic Prompt Caching Documentation, and OpenAI Prompt Caching Documentation, 2026-12-09
 

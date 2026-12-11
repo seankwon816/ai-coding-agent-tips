@@ -1,7 +1,7 @@
 
 # Stop AI coding agents from silently downgrading post-quantum TLS defaults
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** OX Security (Dec 9, 2026), CSO Online (Dec 10, 2026), and ZeroTB (Dec 11, 2026), verified 2026-12-11
 

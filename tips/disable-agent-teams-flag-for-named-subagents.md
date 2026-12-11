@@ -1,6 +1,6 @@
 # Set CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS to 0 when you only want isolated subagents
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Claude Code Official Documentation (`agent-teams.md`, `sub-agents.md`, `costs.md`), 2026-12-07
 

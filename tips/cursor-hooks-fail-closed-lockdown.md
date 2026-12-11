@@ -1,6 +1,6 @@
 # Set failClosed: true on Cursor and Grok Build gating hooks so guard errors block instead of failing open
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Cursor / Grok Build Official Agent Hooks Documentation (`docs.grok.com/build/agents-window/hooks`, redirected from `cursor.com/docs/agent/hooks`), 2026-12-06
 

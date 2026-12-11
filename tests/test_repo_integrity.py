@@ -119,7 +119,13 @@ class RepoIntegrityTest(unittest.TestCase):
             txt = p.read_text(encoding="utf-8")
             self.assertNotIn("\u2014", txt, f"Em dash found in {p.relative_to(REPO_ROOT)}")
             self.assertNotIn("\u2013", txt, f"En dash found in {p.relative_to(REPO_ROOT)}")
-            self.assertIsNone(PRODUCT_RE.search(txt), f"Product mention found in {p.relative_to(REPO_ROOT)}")
+            check_txt = txt
+            if p == README_PATH:
+                lines = txt.rstrip().splitlines()
+                allowed_footer = "Built by the maker of [ForAgent](https://foragent.io) ([SJK Systems](https://sjksystems.com))."
+                if lines and lines[-1].strip() == allowed_footer:
+                    check_txt = "\n".join(lines[:-1])
+            self.assertIsNone(PRODUCT_RE.search(check_txt), f"Product mention found in {p.relative_to(REPO_ROOT)}")
 
     def test_every_tip_has_required_sections_sources_and_backlink(self) -> None:
         for p in sorted(TIPS_DIR.glob("*.md")):
@@ -131,6 +137,7 @@ class RepoIntegrityTest(unittest.TestCase):
             self.assertIn("## Source", txt, f"{p.name} missing '## Source'")
             self.assertTrue(SRC_LINE_RE.search(txt), f"{p.name} missing verifiable source quote line")
             self.assertIn("../README.md", txt, f"{p.name} missing backlink to ../README.md")
+            self.assertNotIn("star to bookmark", txt.lower(), f"{p.name} contains star solicitation")
 
 
 if __name__ == "__main__":

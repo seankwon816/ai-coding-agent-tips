@@ -170,3 +170,7 @@ Questions, edge cases, or new tip ideas: open a [GitHub Discussion](https://gith
 ## License
 
 MIT
+
+---
+
+Built by the maker of [ForAgent](https://foragent.io) ([SJK Systems](https://sjksystems.com)).

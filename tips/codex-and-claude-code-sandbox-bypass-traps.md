@@ -1,6 +1,6 @@
 # Lock down Codex and Claude Code sandbox defaults, network proxy, and MCP boundaries
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** OpenAI Codex Permissions and Approvals/Security Docs and Claude Code Sandboxing Docs, 2026-12-09
 

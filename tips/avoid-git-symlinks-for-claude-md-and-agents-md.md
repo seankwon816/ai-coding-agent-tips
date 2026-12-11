@@ -1,6 +1,6 @@
 # Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Git `git-config` Official Documentation (`core.symlinks`), Claude Code Official Memory Documentation, and live audit of 32 public open-source repositories, 2026-12-04
 

@@ -1,6 +1,6 @@
 # Replace bloated AGENTS.md and CLAUDE.md files with path-scoped rules
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** arXiv:2602.11988 (Evaluating AGENTS.md), arXiv:2610.14216 (Cortex: Context Engineering for Coding Agents), and Claude Code Official Docs (Memory & Rules), 2026-12-01
 

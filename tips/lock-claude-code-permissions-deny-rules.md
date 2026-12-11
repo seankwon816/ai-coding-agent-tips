@@ -1,6 +1,6 @@
 # Lock Claude Code permissions with deny rules instead of manual prompts
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Anthropic Auto Mode Study (n=1,053), Claude Code Best Practices Docs, and Claude Code Permissions Docs, 2026-11-28
 

@@ -1,6 +1,6 @@
 # Real AI agent vs. workflow: the 3-check architecture test
 
-> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT, star to bookmark weekly updates).
+> Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
 **Checked on:** Anthropic Engineering (Dec 2024), OpenAI Agents SDK docs (2025), and Gartner Newsroom (June 25, 2025), 2026-11-24
 
