@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-50-059669.svg)](#verified-field-fixes-50)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-51-059669.svg)](#verified-field-fixes-51)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 50 Fixes](#verified-field-fixes-50) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 51 Fixes](#verified-field-fixes-51) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -73,11 +73,11 @@ python3 scripts/audit_agent_configs.py .
 | Category | Fixes | Focus |
 | --- | --- | --- |
 | [Security & Sandboxing](#security--sandboxing) | 13 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
-| [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 11 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead, prompt-cache-safe `tools/list` sorting |
+| [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 12 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead, prompt-cache-safe `tools/list` sorting |
 | [Cost, Context & Token Control](#cost-context--token-control) | 13 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, agent team costs, local 4-bit MLX runtime, loop caps, path-scoped rules, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 13 | `AGENTS.md` precedence & symlink traps, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
 
-## Verified Field Fixes (50)
+## Verified Field Fixes (51)
 
 ### Security & Sandboxing
 
@@ -112,6 +112,7 @@ python3 scripts/audit_agent_configs.py .
 | MCP | [Handle stateless MCP 2026-07-28 Streamable HTTP, SSE proxy timeouts, and mirrored headers](tips/mcp-streamable-http-2026-07-28-stateless-sse-headers.md) | MCP 2026-07-28 Streamable HTTP removes Mcp-Session-Id and Last-Event-ID, cancels calls on SSE disconnect, and requires mirrored headers (-32020) |
 | Claude Code | [Pause destructive AI tool calls with MCP Elicitation confirmation pop-ups](tips/mcp-elicitation-confirmation-popup.md) | Prompt rules cannot freeze destructive tool calls; use MCP Elicitation Form Mode and URL Mode to pause on the server with an explicit confirmation pop-up |
 | MCP | [Sort MCP tools/list deterministically and set explicit ttlMs and cacheScope](tips/sort-mcp-tools-list-for-prompt-caching.md) | Unsorted `tools/list` responses and missing `ttlMs` silently invalidate Anthropic and OpenAI prompt caches on refresh, while `"cacheScope": "public"` leaks scope-filtered tool lists across callers |
+| Claude / AGENTS.md | [Stop AI coding agents from silently downgrading post-quantum TLS defaults](tips/prevent-ai-agents-downgrading-post-quantum-tls.md) | Keep Node.js 24.5+ and Go 1.24+ post-quantum TLS defaults intact with an explicit AGENTS.md security policy rule |
 
 ### Cost, Context & Token Control
 
@@ -149,7 +150,7 @@ python3 scripts/audit_agent_configs.py .
 | Any agent / UI | [Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML](tips/a2ui-declarative-json-trusted-catalog.md) | Raw LLM HTML/JS streams risk XSS while plain chat traps users in 6-turn loops; Google A2UI streams validated JSON to native React, SwiftUI, and Flutter widgets |
 | Any agent / Git | [Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions](tips/avoid-git-symlinks-for-claude-md-and-agents-md.md) | Mode `120000` Git symlinks silently collapse to a 9-byte filename string when `core.symlinks=false`; use a tracked `100644` `@AGENTS.md` import stub instead |
 
-_Last checked: 2026-12-10_
+_Last checked: 2026-12-11_
 
 ## How each tip is written
 
