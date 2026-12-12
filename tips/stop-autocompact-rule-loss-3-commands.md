@@ -57,7 +57,7 @@ Keep rules that must survive compaction either in project-root `CLAUDE.md` (unsc
 ## Source
 
 - https://code.claude.com/docs/en/model-config: "Current models with a native 1M window compact near 400K tokens by default or later in some cases. ... compaction runs at about 967K tokens. ... run /autocompact with a value ... set autoCompactWindow in a settings file, such as \"autoCompactWindow\": 200000 in ~/.claude/settings.json"
-- https://code.claude.com/docs/en/context-window: "Claude gets back up to five of the most recently modified files. ... For example, this happens with a file over 5,000 tokens. ... Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits their trigger file, so compaction summarizes them away with everything else."
+- https://code.claude.com/docs/en/context-window: "Claude gets back up to five of the most recently modified files. ... If you see the Referenced file label and a file's name after compaction, Claude has only that file's path. ... Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits their trigger file, so compaction summarizes them away with everything else."
 - https://code.claude.com/docs/en/hooks-guide: "Use a SessionStart hook with a compact matcher to re-inject critical context after every compaction. Claude Code adds plain text your command writes to stdout to Claude's context. ... Add this to .claude/settings.json in your project root"
 - https://code.claude.com/docs/en/best-practices: "/compact with a focus, like /compact keep the API changes and the test commands"
 

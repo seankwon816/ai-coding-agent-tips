@@ -49,10 +49,10 @@ python3 scripts/audit_agent_configs.py .
 
 - https://www.anthropic.com/engineering/claude-code-sandboxing: "sandboxing safely reduces permission prompts by 84%."
 - https://www.anthropic.com/engineering/claude-code-sandboxing: "Linux bubblewrap and MacOS seatbelt to enforce these restrictions at the OS level."
-- https://code.claude.com/docs/en/sandboxing: "tools such as Read, Edit, Write, WebFetch, and WebSearch follow permission rules instead. A `denyRead` entry doesn't stop the Read tool, and `allowedDomains` doesn't limit WebFetch"
-- https://code.claude.com/docs/en/sandboxing: "bypassPermissions mode: the retry runs without a prompt"
-- https://code.claude.com/docs/en/sandboxing: "commands that match excludedCommands run unsandboxed"
-- https://code.claude.com/docs/en/sandboxing: "Set the key in managed settings to keep a repository from changing it"
+- https://code.claude.com/docs/en/sandbox-reference.md: "Claude's file and web tools, such as Read, Edit, Write, WebFetch, and WebSearch, run outside"
+- https://code.claude.com/docs/en/sandbox-reference.md: "The command can run with no prompt"
+- https://code.claude.com/docs/en/sandbox-admin-config.md: "commands matching an `excludedCommands` entry from you or"
+- https://code.claude.com/docs/en/sandbox-admin-config.md: "Require Bash sandboxing with managed settings, limit which settings developers can change, and test your policy."
 - https://code.claude.com/docs/en/permissions: "with `Read(./project/**)` allowed and `Read(~/.ssh/**)` denied, a symlink at `./project/key` pointing to `~/.ssh/id_rsa` is blocked"
 
 ---

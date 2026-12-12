@@ -67,7 +67,7 @@ def normalize_tools(entries: list[tuple[str, dict]]) -> list[dict]:
 - https://developers.openai.com/api/docs/guides/prompt-caching.md: "Cache reuse requires the entire rendered prefix to match. If content or a relevant setting changes before a breakpoint, the prefix after that change cannot match the existing cache entry."
 - https://developers.openai.com/api/docs/guides/prompt-caching.md: "Changes tool names, descriptions, schemas, ordering, or tool-specific instructions."
 - https://developers.openai.com/api/docs/guides/prompt-caching.md: "For GPT-5.6 and later, cache writes cost 1.25× the standard, uncached input-token rate for the default 30-minute lifetime."
-- https://developers.openai.com/api/docs/guides/prompt-caching.md: "Subsequent reads cost 0.1× the ordinary input rate on most of these models and 0.05× on"
+- https://developers.openai.com/api/docs/guides/prompt-caching.md: "Cache reads cost 0.1× the ordinary input rate on most of these models and 0.05× on"
 
 ---
 
