@@ -72,8 +72,8 @@ python3 scripts/audit_agent_configs.py .
 
 | Category | Fixes | Focus |
 | --- | --- | --- |
-| [Security & Sandboxing](#security--sandboxing) | 13 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks |
-| [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 12 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead, prompt-cache-safe `tools/list` sorting |
+| [Security & Sandboxing](#security--sandboxing) | 14 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks, TLS defaults |
+| [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 11 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead, prompt-cache-safe `tools/list` sorting |
 | [Cost, Context & Token Control](#cost-context--token-control) | 15 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, agent team costs, local 4-bit MLX runtime, loop caps, path-scoped rules, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 13 | `AGENTS.md` precedence & symlink traps, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
 
@@ -96,6 +96,7 @@ python3 scripts/audit_agent_configs.py .
 | Codex / Claude Code | [Lock down Codex and Claude Code sandbox defaults, network proxy, and MCP boundaries](tips/codex-and-claude-code-sandbox-bypass-traps.md) | `sandbox_mode` silently overrides Codex `default_permissions`, domain rules require `features.network_proxy = true`, and MCP servers plus `Read`/`WebFetch` run outside shell sandboxes |
 | Cursor / Grok Build | [Set failClosed: true on Cursor and Grok Build gating hooks so guard errors block instead of failing open](tips/cursor-hooks-fail-closed-lockdown.md) | Pre-execution hooks in `.cursor/hooks.json` default to `failClosed: false`, letting shell, file-read, and MCP calls proceed when a guard script crashes or times out |
 | ChatGPT Dots | [Isolate ChatGPT Dots email workflows with Dotmail and draft-only rules](tips/chatgpt-dots-dotmail-draft-only-isolation.md) | Isolate ChatGPT Dots email workflows with a dedicated @dotmail.com address and draft-only Customize > Behavior rules |
+| Claude / AGENTS.md | [Stop AI coding agents from silently downgrading post-quantum TLS defaults](tips/prevent-ai-agents-downgrading-post-quantum-tls.md) | Keep Node.js 24.5+ and Go 1.24+ post-quantum TLS defaults intact with an explicit AGENTS.md security policy rule |
 
 ### MCP Servers & Tool Interfaces
 
@@ -112,7 +113,6 @@ python3 scripts/audit_agent_configs.py .
 | MCP | [Handle stateless MCP 2026-07-28 Streamable HTTP, SSE proxy timeouts, and mirrored headers](tips/mcp-streamable-http-2026-07-28-stateless-sse-headers.md) | MCP 2026-07-28 Streamable HTTP removes Mcp-Session-Id and Last-Event-ID, cancels calls on SSE disconnect, and requires mirrored headers (-32020) |
 | Claude Code | [Pause destructive AI tool calls with MCP Elicitation confirmation pop-ups](tips/mcp-elicitation-confirmation-popup.md) | Prompt rules cannot freeze destructive tool calls; use MCP Elicitation Form Mode and URL Mode to pause on the server with an explicit confirmation pop-up |
 | MCP | [Sort MCP tools/list deterministically and set explicit ttlMs and cacheScope](tips/sort-mcp-tools-list-for-prompt-caching.md) | Unsorted `tools/list` responses and missing `ttlMs` silently invalidate Anthropic and OpenAI prompt caches on refresh, while `"cacheScope": "public"` leaks scope-filtered tool lists across callers |
-| Claude / AGENTS.md | [Stop AI coding agents from silently downgrading post-quantum TLS defaults](tips/prevent-ai-agents-downgrading-post-quantum-tls.md) | Keep Node.js 24.5+ and Go 1.24+ post-quantum TLS defaults intact with an explicit AGENTS.md security policy rule |
 
 ### Cost, Context & Token Control
 
