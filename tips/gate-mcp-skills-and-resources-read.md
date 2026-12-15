@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** MCP Skills Extension beta spec (SEP-2640) and Claude Code MCP docs, 2026-11-25
+**Checked on:** MCP Skills Extension beta spec (SEP-2640) and Claude Code MCP docs, 2026-11-25, rechecked 2026-12-14
 
 ## What goes wrong
 
@@ -13,7 +13,7 @@ Under the Skills over MCP beta specification (`io.modelcontextprotocol/skills`, 
 Two more gaps affect remote servers:
 
 1. `skills/get` SHA-256 digests are unsigned and come from the same server that serves the files. They detect mid-session changes after approval, but a compromised server or gateway can rewrite both manifest and payload. Servers that declare `"resources": "dynamic"` skip content-bound digest checks altogether.
-2. In Claude Code, server-side security scanning covers third-party Directory connectors added on claude.ai and Enterprise custom connectors with scanning enabled. Direct servers added with `claude mcp add` skip that scan, and auto mode's classifier decides whether a skill loads without reading its body.
+2. In Claude Code, server-side security scanning covers third-party Directory connectors added on claude.ai and Enterprise custom connectors with scanning enabled. Direct servers added with `claude mcp add` skip that scan. In auto mode, the classifier replaces most prompts and decides without reading the skill.
 
 ## Fix
 
@@ -45,7 +45,7 @@ Two more gaps affect remote servers:
 - https://code.claude.com/docs/en/mcp: "With `deny` rules, normal [resource reads](#use-mcp-resources) from the server are still allowed. To stop Claude from reading any server's resources, including allowed skills' supporting files, deny `ReadMcpResourceTool`."
 - https://code.claude.com/docs/en/mcp: "Normal [resource reads](#use-mcp-resources) from MCP servers are still allowed when skills are turned off."
 - https://code.claude.com/docs/en/mcp: "Anthropic doesn't scan skills from other connectors or servers, including Directory servers added with `claude mcp add`."
-- https://code.claude.com/docs/en/mcp: "The classifier decides whether the skill loads, without reading it."
+- https://code.claude.com/docs/en/mcp: "When Claude tries to load an MCP skill in auto mode, the classifier replaces most prompts and decides without reading the skill."
 
 ---
 

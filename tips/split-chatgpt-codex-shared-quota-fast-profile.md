@@ -3,7 +3,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** OpenAI Help Center (Dec 2026), OpenAI Codex Pricing & Config Docs, and OpenAI Codex Release v0.177.3, verified 2026-12-12
+**Checked on:** OpenAI Help Center (Dec 2026), OpenAI Codex Pricing & Config Docs, and OpenAI Codex Release v0.177.3, verified 2026-12-12, rechecked 2026-12-14
 
 ## What goes wrong
 
@@ -16,7 +16,7 @@ In Codex Release v0.177.3, the bundled default model is `GPT-6.3 Astra`. Accordi
 | GPT-6.2 Astra | 6 to 50 messages | Very high burn |
 | GPT-6.3 Astra (default) | 18 to 150 messages | High burn |
 | GPT-6 Luna (`codex -p fast`) | 350 to 3,000 messages | Up to ~20x lighter |
-| ChatGPT Instant chat | Does not draw from allowance | 0 allowance draw |
+| ChatGPT Instant chat | Does not draw on your allowance | 0 allowance draw |
 
 Leaving the default heavy reasoning model active for routine lint fixes, renames, and test checks drains the shared 5-hour bucket before architecture or debugging work begins.
 
@@ -26,7 +26,7 @@ Split routine edits onto a lightweight Codex profile and keep quick Q&A on Insta
 
 1. **Create a 2-line fast profile in `~/.codex/fast.config.toml`:** Set `model = "gpt-6-luna"` and `model_reasoning_effort = "low"`.
 2. **Route routine edits through `codex -p fast`:** Layer the fast profile on top of your base `config.toml` for lint fixes, renames, and quick checks, and save default `GPT-6.3 Astra` for complex architecture and hard bugs.
-3. **Use ChatGPT Instant chat for quick Q&A and monitor combined usage:** Instant chat draws zero allowance, and you can inspect your remaining combined quota and reset timer anytime under `Settings -> Usage`.
+3. **Use ChatGPT Instant chat for quick Q&A and monitor combined usage:** Text chats on Instant are unlimited and do not draw on your allowance. Open `Settings -> Usage` to check your remaining allowance and reset time.
 
 ### Copy-paste `~/.codex/fast.config.toml`
 
@@ -46,13 +46,13 @@ model_reasoning_effort = "low"
    ```bash
    codex -p fast "fix lint in src/auth.ts"
    ```
-3. Check your combined ChatGPT and Codex allowance and reset window in `Settings -> Usage`.
+3. Check your remaining ChatGPT and Codex allowance and reset time in `Settings -> Usage`.
 
 ## Source
 
 - https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Starting in December, Plus, Pro, and Business plans' usage allowance will be shared across ChatGPT and Codex"
-- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Instant chat will not draw from your usage."
-- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "You will be able to see your combined remaining usage and reset times in Settings → Usage."
+- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Text chats on Instant are unlimited and don't draw on your allowance."
+- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Open Settings → Usage to check your remaining allowance and reset time."
 - https://developers.openai.com/codex/pricing: "GPT-6.3 Astra 18-150 18-150 GPT-6.2 Astra 6-50 6-50"
 - https://developers.openai.com/codex/pricing: "GPT-6 Luna 350-3,000 350-3,000 Local messages and cloud chats share your plan's usage allowance."
 - https://developers.openai.com/codex/config-basic: "Your personal defaults live in ~/.codex/config.toml"
