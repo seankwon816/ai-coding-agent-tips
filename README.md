@@ -7,9 +7,9 @@
 [![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
-[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-54-059669.svg)](#verified-field-fixes-54)
+[![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-55-059669.svg)](#verified-field-fixes-55)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 54 Fixes](#verified-field-fixes-54) · [Tests](#running-tests) · [Community](#community)
+[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 55 Fixes](#verified-field-fixes-55) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -74,10 +74,10 @@ python3 scripts/audit_agent_configs.py .
 | --- | --- | --- |
 | [Security & Sandboxing](#security--sandboxing) | 15 | Inline secrets, deny rules, fail-closed hooks, sandbox & proxy traps, prompt-injection gates, container isolation, `.pth` hooks, TLS defaults |
 | [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces) | 11 | Localhost binding, tool poisoning, stdio logs, payload allowlists, schema overhead, prompt-cache-safe `tools/list` sorting |
-| [Cost, Context & Token Control](#cost-context--token-control) | 15 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, agent team costs, local 4-bit MLX runtime, loop caps, path-scoped rules, memory layering, Markdown cleanup |
+| [Cost, Context & Token Control](#cost-context--token-control) | 16 | Model routing, compaction thresholds, JSONL transcript search, prompt cache TTL, agent team costs, local 4-bit MLX runtime, loop caps, path-scoped rules, memory layering, Markdown cleanup |
 | [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene) | 13 | `AGENTS.md` precedence & symlink traps, minimal diffs, two-phase commits, Stop hooks, PR proof gates, 3-line reasoning prompts, A2UI declarative catalogs |
 
-## Verified Field Fixes (54)
+## Verified Field Fixes (55)
 
 ### Security & Sandboxing
 
@@ -134,6 +134,7 @@ python3 scripts/audit_agent_configs.py .
 | Local AI / Mac | [Run 4-bit local models with Apple MLX unified memory on 16GB Macs](tips/apple-mlx-4bit-local-ai-16gb-mac.md) | Separate memory copies stall local models on 16GB laptops; Apple MLX shares unified memory across CPU and GPU while 4-bit weights shrink model RAM to roughly 1/4 of FP16 |
 | Any agent | [Cut frontier agent harness cost with a self-timed shell and editable transcript](tips/cut-frontier-agent-harness-cost-with-minimal-shell-loop.md) | Heavy harnesses lift lower-tier models 5.1 to 6.7 pts but drop frontier scores 5.1 pts at nearly 2x cost; use a self-timed shell, editable transcript, and cost meter |
 | Codex / ChatGPT | [Stretch shared ChatGPT and Codex limits up to 20x with a 2-line fast profile](tips/split-chatgpt-codex-shared-quota-fast-profile.md) | Split Codex into a 2-line GPT-6 Luna fast profile and use ChatGPT Instant chat to stretch December 2026 shared usage limits up to 20x |
+| Any agent | [Retest coding-agent harnesses with a one-tool shell lane when models update](tips/retest-coding-agent-harness-with-shell-lane.md) | Across 350 tasks four harnesses scored within 6 points while cost swung more than 2x ($2.33 to $5.33); run a two-lane shell check when models update |
 
 ### Workflow, Git & Prompt Hygiene
 
@@ -153,7 +154,7 @@ python3 scripts/audit_agent_configs.py .
 | Any agent / UI | [Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML](tips/a2ui-declarative-json-trusted-catalog.md) | Raw LLM HTML/JS streams risk XSS while plain chat traps users in 6-turn loops; Google A2UI streams validated JSON to native React, SwiftUI, and Flutter widgets |
 | Any agent / Git | [Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions](tips/avoid-git-symlinks-for-claude-md-and-agents-md.md) | Mode `120000` Git symlinks silently collapse to a 9-byte filename string when `core.symlinks=false`; use a tracked `100644` `@AGENTS.md` import stub instead |
 
-_Last checked: 2026-12-14_
+_Last checked: 2026-12-16_
 
 ## How each tip is written
 
