@@ -3,7 +3,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** OpenAI Help Center (Dec 2026), OpenAI Codex Pricing & Config Docs, and OpenAI Codex Release v0.177.3, verified 2026-12-12, rechecked 2026-12-14
+**Checked on:** OpenAI Help Center (Dec 2026), OpenAI Codex Pricing & Config Docs, and OpenAI Codex Release v0.177.3, verified 2026-12-12, rechecked 2026-12-16
 
 ## What goes wrong
 
@@ -52,7 +52,7 @@ model_reasoning_effort = "low"
 
 - https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Starting in December, Plus, Pro, and Business plans' usage allowance will be shared across ChatGPT and Codex"
 - https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Text chats on Instant are unlimited and don't draw on your allowance."
-- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Open Settings → Usage to check your remaining allowance and reset time."
+- https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-usage-limits: "Open Settings → Usage to check your remaining allowance and reset times."
 - https://developers.openai.com/codex/pricing: "GPT-6.3 Astra 18-150 18-150 GPT-6.2 Astra 6-50 6-50"
 - https://developers.openai.com/codex/pricing: "GPT-6 Luna 350-3,000 350-3,000 Local messages and cloud chats share your plan's usage allowance."
 - https://developers.openai.com/codex/config-basic: "Your personal defaults live in ~/.codex/config.toml"
