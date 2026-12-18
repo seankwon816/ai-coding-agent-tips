@@ -2,14 +2,14 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** Claude Code Official Docs (Context Window, Model Configuration, Hooks Guide, Best Practices), 2026-12-01
+**Checked on:** Claude Code Official Docs (Context Window, Model Configuration, Hooks Guide, Best Practices), 2026-12-01, rechecked 2026-12-17
 
 ## What goes wrong
 
 On native 1M-window models, Claude Code compacts near 400K tokens by default (or at about 967K tokens when using `/autocompact 1M`). When automatic compaction fires mid-refactor, only a bounded slice of working context survives:
 
-- Claude Code re-reads at most five recently modified files after compaction.
-- Any file over 5,000 tokens returns as a bare path reference (`Referenced file`) without its body content.
+- After compaction, Claude receives the paths of up to five recently modified files so it can read them again.
+- A file shown with the `Referenced file` label after compaction gives Claude only its path without the file body.
 - Path-scoped rules and nested `CLAUDE.md` files load into message history when their trigger files are read or edited, so compaction summarizes them away. Only project-root `CLAUDE.md` and unscoped rules re-inject cleanly from disk.
 
 Leaving automatic compaction to fire at large thresholds means long sessions lose scoped constraints and large file contents right when edits get complex.
@@ -57,7 +57,7 @@ Keep rules that must survive compaction either in project-root `CLAUDE.md` (unsc
 ## Source
 
 - https://code.claude.com/docs/en/model-config: "Current models with a native 1M window compact near 400K tokens by default or later in some cases. ... compaction runs at about 967K tokens. ... run /autocompact with a value ... set autoCompactWindow in a settings file, such as \"autoCompactWindow\": 200000 in ~/.claude/settings.json"
-- https://code.claude.com/docs/en/context-window: "Claude gets back up to five of the most recently modified files. ... If you see the Referenced file label and a file's name after compaction, Claude has only that file's path. ... Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits their trigger file, so compaction summarizes them away with everything else."
+- https://code.claude.com/docs/en/context-window: "Claude gets the paths of up to five of the most recently modified files, so it can read them again ... If you see the Referenced file label and a file's name after compaction, Claude has only that file's path. ... Path-scoped rules and nested CLAUDE.md files load into message history when Claude reads, writes, or edits their trigger file, so compaction summarizes them away with everything else."
 - https://code.claude.com/docs/en/hooks-guide: "Use a SessionStart hook with a compact matcher to re-inject critical context after every compaction. Claude Code adds plain text your command writes to stdout to Claude's context. ... Add this to .claude/settings.json in your project root"
 - https://code.claude.com/docs/en/best-practices: "/compact with a focus, like /compact keep the API changes and the test commands"
 
