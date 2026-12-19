@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** Anthropic Engineering context engineering guide, OpenAI Help Center, and Claude Help Center, 2026-11-22
+**Checked on:** Anthropic Engineering context engineering guide, OpenAI Help Center, and Claude Help Center, 2026-11-22, rechecked 2026-12-18
 
 ## What goes wrong
 
@@ -56,7 +56,7 @@ Keep a lightweight `NOTES.md` inside each working project folder so long multi-s
 - https://www.anthropic.com/research/effective-context-engineering-for-ai-agents: "maintaining a NOTES.md file, this simple pattern allows the agent to track progress across complex tasks, maintaining critical context and dependencies that would otherwise be lost across dozens of tool calls."
 - https://help.openai.com/en/articles/10169521-projects-in-chatgpt: "Projects keep related chats, files, and instructions together."
 - https://help.openai.com/en/articles/10169521-projects-in-chatgpt: "Shared projects automatically use project-only memory and cannot access an individual member's memories or context from outside the project."
-- https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context: "To keep a project's memory fully separate, turn off \"Use account memory\" under Memory on the project's page."
+- https://support.claude.com/en/articles/11817273-use-claude-s-chat-search-and-memory-to-build-on-previous-context: "To keep a project's memory separate, turn off \"Use account memory\" under Memory on the project's page."
 
 ---
 
