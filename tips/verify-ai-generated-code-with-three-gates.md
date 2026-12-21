@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** Veracode 2025 GenAI Code Security Report (Jul 2025), GitClear 2025 AI Copilot Code Quality Report (Feb 2025), and Anthropic Claude Code Best Practices Docs, 2026-11-27
+**Checked on:** Veracode 2025 GenAI Code Security Report (Jul 2025), GitClear 2025 AI Copilot Code Quality Report (Feb 2025), and Anthropic Claude Code Best Practices Docs, 2026-11-27, rechecked 2026-12-20
 
 ## What goes wrong
 
@@ -40,7 +40,7 @@ Enforce three deterministic gates before merging any AI-authored diff:
 
 - https://www.veracode.com/blog/genai-code-security-report/: "45% of code samples failed security tests and introduced OWASP Top 10 security vulnerabilities into the code. ... Java was the riskiest language, with a 72% security failure rate across tasks. ... Python: 38% JavaScript: 43% C#: 45% ... AI tools failed to defend against it in 86 % of relevant code samples."
 - https://www.gitclear.com/ai_assistant_code_quality_2025_research: "211 million changed lines of code, authored between January 2020 and December 2024 ... we observe a spike in the prevalence of duplicate code blocks, along with increases in short-term churn code, and the continued decline of moved lines (code reuse)."
-- https://code.claude.com/docs/en/best-practices: "write a failing test that reproduces it, then fix it ... that's a job for a stop hook. A line like always typecheck before you finish in this file works most of the time, not every time. ... A second session is also the easiest independent reviewer you can get."
+- https://code.claude.com/docs/en/best-practices: "write a failing test that reproduces it, then fix it ... runs your script whenever Claude tries to end its turn, and sends Claude back to work if the script exits with code 2. ... A second session also works as an independent reviewer."
 
 ---
 
