@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** MCP Specification (2026-07-28 `server/tools.md`, `server/utilities/caching.md`), Anthropic Prompt Caching Documentation, and OpenAI Prompt Caching Documentation, 2026-12-09
+**Checked on:** MCP Specification (2026-07-28 `server/tools.md`, `server/utilities/caching.md`), Anthropic Prompt Caching Documentation, and OpenAI Prompt Caching Documentation, 2026-12-09, rechecked 2026-12-21
 
 ## What goes wrong
 
@@ -63,7 +63,7 @@ def normalize_tools(entries: list[tuple[str, dict]]) -> list[dict]:
 - https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md: "Modifying tool definitions (names, descriptions, parameters) invalidates the entire cache"
 - https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md: "Cache write tokens with a 5-minute TTL are 1.25 times the base input tokens price."
 - https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md: "Cache read tokens are 0.1 times the base input tokens price"
-- https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md: "Cache hits and refreshes on Claude Opus 5.5 and Claude Sonnet 5.5 are priced at 0.05x the base input price."
+- https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md: "Cache hits and refreshes on Claude Opus 5.6, Claude Opus 5.5, Claude Sonnet 5.6, and Claude Sonnet 5.5 are priced at 0.05x the base input price."
 - https://developers.openai.com/api/docs/guides/prompt-caching.md: "Cache reuse requires the entire rendered prefix to match. If content or a relevant setting changes before a breakpoint, the prefix after that change cannot match the existing cache entry."
 - https://developers.openai.com/api/docs/guides/prompt-caching.md: "Changes tool names, descriptions, schemas, ordering, or tool-specific instructions."
 - https://developers.openai.com/api/docs/guides/prompt-caching.md: "For GPT-5.6 and later, cache writes cost 1.25× the standard, uncached input-token rate for the default 30-minute lifetime."

@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** arXiv:2602.11988 (Evaluating AGENTS.md), arXiv:2610.14216 (Cortex: Context Engineering for Coding Agents), and Claude Code Official Docs (Memory & Rules), 2026-12-01
+**Checked on:** arXiv:2602.11988 (Evaluating AGENTS.md), arXiv:2610.14216 (Cortex: Context Engineering for Coding Agents), and Claude Code Official Docs (Memory & Rules), 2026-12-01, rechecked 2026-12-21
 
 ## What goes wrong
 
@@ -42,7 +42,7 @@ In `arXiv:2610.14216`, path-scoped `.claude/rules/*.md` files with YAML `paths:`
 - https://arxiv.org/html/2610.14216: "An always-on candidate, a skill listed on every turn, was listed in 198 attempts, likewise in its own sweeps and in the gate test, and opened in none of them."
 - https://arxiv.org/html/2610.14216: "the evolved harness beats a harness with no skills or rules by +55.0 points of pass rate (95% CI [+34.1, +74.1], permutation p = 0.0001"
 - https://arxiv.org/html/2610.14216: "Always-on characters, in that order: 559, 2,519 and 728."
-- https://code.claude.com/docs/en/memory: "Nested CLAUDE.md files in subdirectories and rules with paths: frontmatter load again on demand."
+- https://code.claude.com/docs/en/memory: "Rules can be scoped to specific files using YAML frontmatter with the paths field. These conditional rules only apply when Claude is working with files matching the specified patterns."
 
 ---
 

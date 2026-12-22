@@ -3,7 +3,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** OpenAI Help Center (Dotmail & Controller Policy) and OpenAI ChatGPT Learn (Dots Controls), 2026-12-10, rechecked 2026-12-16
+**Checked on:** OpenAI Help Center (Dotmail & Controller Policy) and OpenAI ChatGPT Learn (Dots Controls), 2026-12-10, rechecked 2026-12-21
 
 ## What goes wrong
 
@@ -41,7 +41,7 @@ Boundary: Never auto-send, delete messages, or share attachments.
 - https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email: "Your dot can have its own email address. Email it a task, forward it a thread or attachment, or CC it on a conversation you'd like help with. You don't need to connect your Gmail or Outlook inbox."
 - https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email: "Your dot can read what you forward. Giving it an email address doesn't give it access to the rest of your inbox."
 - https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email: "On Plus, Pro, and Business, other people's replies and attachments go to your dot's inbox. You can ask your dot to read them or use them for a task you've already given it. A reply by itself doesn't start a new task or give your dot permission to send an email."
-- https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email: "If you forward that same thread to your dot alone, only you get the reply. Names and addresses in the forwarded text don't add anyone to the reply."
+- https://help.openai.com/en/articles/20001732-set-up-and-use-your-dots-email: "For a private reply, send or forward the message to your dot alone. Names and addresses in the forwarded text don't add anyone to the reply."
 - https://learn.chatgpt.com/docs/dots/controls: "Before your dot takes an action that could affect your accounts or share information, an automatic review checks it against your instructions, permissions, custom rules, and built-in safety requirements."
 - https://learn.chatgpt.com/docs/dots/controls: "Give ongoing instructions a clear scope: who can take part, what should happen, and when. Asking your dot to draft replies doesn't give it permission to send them."
 - https://learn.chatgpt.com/docs/dots/controls: "Open the sidebar and select Customize > Behavior"
