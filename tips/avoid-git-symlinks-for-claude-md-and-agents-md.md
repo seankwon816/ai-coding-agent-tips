@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** Git `git-config` Official Documentation (`core.symlinks`), Claude Code Official Memory Documentation, and live audit of 32 public open-source repositories, 2026-12-04
+**Checked on:** Git `git-config` Official Documentation (`core.symlinks`), Claude Code Official Memory Documentation, and live audit of 32 public open-source repositories, 2026-12-04, rechecked 2026-12-21
 
 ## What goes wrong
 
@@ -39,7 +39,7 @@ Every entry should report mode `100644` (regular file), never `120000` (symlink)
 
 - https://git-scm.com/docs/git-config: "If false, symbolic links are checked out as small plain files that contain the link text."
 - https://code.claude.com/docs/en/memory: "CLAUDE.md files can import additional files using @path/to/import syntax"
-- https://code.claude.com/docs/en/memory: "Nested CLAUDE.md files in subdirectories and rules with paths: frontmatter load again on demand."
+- https://code.claude.com/docs/en/memory: "Rules can be scoped to specific files using YAML frontmatter with the paths field. These conditional rules only apply when Claude is working with files matching the specified patterns."
 
 ---
 
