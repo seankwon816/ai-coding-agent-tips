@@ -9,29 +9,27 @@
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
 [![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-56-059669.svg)](#verified-field-fixes-56)
 
-[1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 56 Fixes](#verified-field-fixes-56) · [Tests](#running-tests) · [Community](#community)
+[Start](#pick-your-starting-point) · [1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 56 Fixes](#verified-field-fixes-56) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
 ---
 
-Every fix in this repository is checked word-for-word against official documentation or published studies, with copy-pasteable configs and automated integrity tests on every commit.
+## Pick Your Starting Point
 
-## Start in 3 Steps
-
-1. **Audit your repo locally (read-only, zero installs):** Run the single Python command below to catch leaked inline keys, unsafe sandbox settings, and broken hooks.
-2. **Add baseline agent rules:** Copy [`rules/AGENTS.minimal-diffs.md`](rules/AGENTS.minimal-diffs.md) into your `AGENTS.md` or `CLAUDE.md`.
-3. **Apply targeted fixes:** Pick the category you need from the topic index below.
-
-## 1-Command Local Audit (Python 3 stdlib, read-only)
-
-Run directly against any repository (`exit 0` when clean, `1` when findings exist; supports `--json` for CI):
+**1. Check a repo you already have.** Run this from the repo root. It reads your agent config files without changing them, then prints `[PASS]` or a list of findings with a fix for each one.
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/main/scripts/audit_agent_configs.py | python3 - .
 ```
 
-Or run from a local clone:
+**2. Set ground rules for a new repo.** Copy the block in [`rules/AGENTS.minimal-diffs.md`](rules/AGENTS.minimal-diffs.md) into your `AGENTS.md` or `CLAUDE.md`. It tells the agent to touch only the files a task needs, commit renames apart from logic changes, and reference keys by variable name.
+
+**3. Fix one specific problem.** Open the matching category in [Browse by Topic](#browse-by-topic). Every tip gives you the cause, a config or command to paste, and the source lines behind it.
+
+## 1-Command Local Audit (Python 3 stdlib, read-only)
+
+The command in step 1 needs Python 3.10 or later and installs nothing. It exits `0` when the repo is clean and `1` when there are findings, and `--json` gives CI a machine-readable report. From a local clone:
 
 ```bash
 python3 scripts/audit_agent_configs.py .
@@ -81,6 +79,9 @@ python3 scripts/audit_agent_configs.py .
 
 ### Security & Sandboxing
 
+<details>
+<summary>Show the fixes in this category</summary>
+
 | Area | Fix | What it solves |
 |---|---|---|
 | Claude Code / Docker | [Inline API keys written by "Yes, and don't ask again"](tips/claude-local-settings-inline-secrets.md) | 31,088 GitHub secrets and 613 Docker Hub leaks from `.claude/settings.local.json` |
@@ -100,7 +101,12 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Stop Claude Code permission prompts with /sandbox on macOS](tips/claude-code-sandbox-auto-allow-permission-prompts.md) | Claude Code asks for approval on routine shell commands, and repeated prompts interrupt work |
 | Claude Code / Git | [Block destructive git commands inside a sandbox with permissions.deny](tips/block-destructive-git-commands-inside-sandbox.md) | OS sandboxing allows writes inside your project folder, so `git reset --hard`, `git checkout --`, and `git clean -fd` still wipe uncommitted work unless denied in `.claude/settings.json` |
 
+</details>
+
 ### MCP Servers & Tool Interfaces
+
+<details>
+<summary>Show the fixes in this category</summary>
 
 | Area | Fix | What it solves |
 |---|---|---|
@@ -116,7 +122,12 @@ python3 scripts/audit_agent_configs.py .
 | Claude Code | [Pause destructive AI tool calls with MCP Elicitation confirmation pop-ups](tips/mcp-elicitation-confirmation-popup.md) | Prompt rules cannot freeze destructive tool calls; use MCP Elicitation Form Mode and URL Mode to pause on the server with an explicit confirmation pop-up |
 | MCP | [Sort MCP tools/list deterministically and set explicit ttlMs and cacheScope](tips/sort-mcp-tools-list-for-prompt-caching.md) | Unsorted `tools/list` responses and missing `ttlMs` silently invalidate Anthropic and OpenAI prompt caches on refresh, while `"cacheScope": "public"` leaks scope-filtered tool lists across callers |
 
+</details>
+
 ### Cost, Context & Token Control
+
+<details>
+<summary>Show the fixes in this category</summary>
 
 | Area | Fix | What it solves |
 |---|---|---|
@@ -137,7 +148,12 @@ python3 scripts/audit_agent_configs.py .
 | Codex / ChatGPT | [Stretch shared ChatGPT and Codex limits up to 20x with a 2-line fast profile](tips/split-chatgpt-codex-shared-quota-fast-profile.md) | Split Codex into a 2-line GPT-6 Luna fast profile and use ChatGPT Instant chat to stretch December 2026 shared usage limits up to 20x |
 | Any agent | [Retest coding-agent harnesses with a one-tool shell lane when models update](tips/retest-coding-agent-harness-with-shell-lane.md) | Across 350 tasks four harnesses scored within 6 points while cost swung more than 2x ($2.33 to $5.33); run a two-lane shell check when models update |
 
+</details>
+
 ### Workflow, Git & Prompt Hygiene
+
+<details>
+<summary>Show the fixes in this category</summary>
 
 | Area | Fix | What it solves |
 |---|---|---|
@@ -155,12 +171,15 @@ python3 scripts/audit_agent_configs.py .
 | Any agent / UI | [Stream declarative A2UI JSON to a Trusted Component Catalog instead of raw HTML](tips/a2ui-declarative-json-trusted-catalog.md) | Raw LLM HTML/JS streams risk XSS while plain chat traps users in 6-turn loops; Google A2UI streams validated JSON to native React, SwiftUI, and Flutter widgets |
 | Any agent / Git | [Use @AGENTS.md import stubs instead of Git symlinks for multi-tool repo instructions](tips/avoid-git-symlinks-for-claude-md-and-agents-md.md) | Mode `120000` Git symlinks silently collapse to a 9-byte filename string when `core.symlinks=false`; use a tracked `100644` `@AGENTS.md` import stub instead |
 
-_Last checked: 2026-12-18_
+</details>
+
+_Last checked: 2026-12-23_
 
 ## How each tip is written
 
-- One concrete problem, one copy-pasteable fix, and a link to the exact official doc or study lines that prove it.
-- Automated verification ([contributing guide](CONTRIBUTING.md)) checks quote accuracy, rule count sync, table formatting, and auditor tests on every commit.
+- One concrete problem, one copy-pasteable fix, and a quote with a link to the official doc or study it comes from.
+- Quotes are compared word for word with the live source page before a tip is published or updated. If a source page changes, please [report it](https://github.com/seankwon816/ai-coding-agent-tips/issues/new?template=tip-is-wrong.yml).
+- Every commit runs tests for links, counts, table formatting, and the auditor ([contributing guide](CONTRIBUTING.md)).
 
 ## Running tests
 
@@ -178,4 +197,4 @@ MIT
 
 ---
 
-Built by the maker of [ForAgent](https://foragent.io) ([SJK Systems](https://sjksystems.com)).
+Built by the maker of [ForAgent (foragent.io)](https://foragent.io).

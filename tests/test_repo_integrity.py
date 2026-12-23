@@ -61,6 +61,45 @@ class RepoIntegrityTest(unittest.TestCase):
         self.assertEqual(topic_counts, actual_counts, "Browse by Topic counts must match category table row counts")
         self.assertEqual(sum(topic_counts.values()), tip_count)
 
+    def test_readme_opens_with_three_starting_points(self) -> None:
+        readme = README_PATH.read_text(encoding="utf-8")
+        first_section = re.search(r"(?m)^## (.+)$", readme)
+        self.assertIsNotNone(first_section)
+        self.assertEqual(first_section.group(1), "Pick Your Starting Point")
+        block = re.search(r"(?ms)^## Pick Your Starting Point\n(.*?)(?=^## )", readme).group(1)
+        self.assertEqual(re.findall(r"(?m)^\*\*(\d)\. ", block), ["1", "2", "3"])
+        self.assertIn("scripts/audit_agent_configs.py | python3 - .", block)
+        self.assertIn("rules/AGENTS.minimal-diffs.md", block)
+        self.assertIn("(#browse-by-topic)", block)
+
+    def test_category_tables_are_collapsed(self) -> None:
+        """Each category heading stays visible and its table sits inside a <details> block."""
+        readme = README_PATH.read_text(encoding="utf-8")
+        start = readme.index("## Verified Field Fixes (")
+        block = readme[start : readme.index("_Last checked:", start)]
+        sections = re.split(r"(?m)^### ", block)[1:]
+        self.assertGreater(len(sections), 0)
+        for sec in sections:
+            title = sec.splitlines()[0]
+            self.assertRegex(
+                sec,
+                r"\A.+\n\n<details>\n<summary>[^<]+</summary>\n\n(?:\|.*\n)+\n</details>\n+\Z",
+                f"{title}: keep the whole table inside one <details> block with blank lines around it",
+            )
+
+    def test_internal_links_resolve(self) -> None:
+        """Relative file links and #anchors in the root README must point to something real."""
+        readme = README_PATH.read_text(encoding="utf-8")
+        anchors = set()
+        for heading in re.findall(r"(?m)^#{1,6} (.+)$", re.sub(r"(?ms)^```.*?^```", "", readme)):
+            slug = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+            anchors.add(slug)
+        for target in re.findall(r"\]\(([^)\s]+)\)", readme):
+            if target.startswith("#"):
+                self.assertIn(target[1:], anchors, f"Broken anchor {target}")
+            elif not target.startswith(("http://", "https://")):
+                self.assertTrue((REPO_ROOT / target.split("#")[0]).exists(), f"Broken link {target}")
+
     def test_readme_rule_count_matches_auditor(self) -> None:
         auditor_src = AUDITOR_PATH.read_text(encoding="utf-8")
         unique_rules = sorted(set(RULE_CODE_RE.findall(auditor_src)))
@@ -122,7 +161,8 @@ class RepoIntegrityTest(unittest.TestCase):
             check_txt = txt
             if p == README_PATH:
                 lines = txt.rstrip().splitlines()
-                allowed_footer = "Built by the maker of [ForAgent](https://foragent.io) ([SJK Systems](https://sjksystems.com))."
+                self.assertTrue(lines and lines[-1].startswith("Built by the maker of "), "README footer line missing")
+                allowed_footer = "Built by the maker of [ForAgent (foragent.io)](https://foragent.io)."
                 if lines and lines[-1].strip() == allowed_footer:
                     check_txt = "\n".join(lines[:-1])
             self.assertIsNone(PRODUCT_RE.search(check_txt), f"Product mention found in {p.relative_to(REPO_ROOT)}")
