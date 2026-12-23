@@ -2,15 +2,15 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** Claude Code model configuration & env vars docs and tokendoctor session replay benchmark, 2026-12-03
+**Checked on:** Claude Code model configuration & env vars docs and tokendoctor README, 2026-12-22
 
 ## What goes wrong
 
-On 1M-window models, waiting until ~967K tokens to compact pushes two thirds of spend into the tail. Every turn re-sends the full conversation history, so late compaction compounds input costs across long sessions. In a replay comparison of roughly 23K versus 19K main-thread requests, capping the auto-compact window at 400K tokens and routing subagents to Sonnet dropped average context per request from 412K to 219K and API list cost per request by 38%, while adding more frequent summaries averaging 79 seconds each. Watch the configuration unit difference too: bare numbers in `CLAUDE_CODE_AUTO_COMPACT_WINDOW` are read as raw tokens (`200` means 200 tokens even though `/autocompact 200` means 200,000), and `autoCompactWindow` in `settings.json` expects 100000 to 1000000.
+On older Claude Code builds (or when a saved `/autocompact 1M` override or legacy `autoCompactWindow` keeps the threshold high), waiting until ~967K tokens to compact pushes two thirds of main-thread spend into requests above 400K context. Since Claude Code 2.1.334, most 1M-window models default to compacting near 400K, yet an existing `autoCompactWindow` entry or a `/autocompact 1M` override still holds sessions above that default, and keeping subagents on the top model can still drive a large share of token spend (39% of 30-day cost in the tokendoctor author's logs). Smaller windows trade token savings for more frequent compaction pauses (median 54 seconds on Opus 5.6 in the same benchmark). Watch the configuration unit difference too: bare numbers in `CLAUDE_CODE_AUTO_COMPACT_WINDOW` are read as raw tokens (`200` means 200 tokens even though `/autocompact 200` means 200,000), and `autoCompactWindow` in `settings.json` expects 100000 to 1000000.
 
 ## Fix
 
-Run `/autocompact 400k` inside Claude Code when your session logs exceed 400K tokens, or set `autoCompactWindow` in `~/.claude/settings.json` and assign subagents to a smaller model:
+Remove any stale `1M` override or cap `autoCompactWindow` at `400000` in `~/.claude/settings.json`, and assign subagents to a smaller model:
 
 ```json
 {
@@ -34,9 +34,10 @@ python3 scripts/audit_agent_configs.py .
 - https://code.claude.com/docs/en/settings-reference: "Set how full the context window gets before Claude Code compacts automatically."
 - https://code.claude.com/docs/en/env-vars: "Set the auto-compact window, which is how full the context gets before compaction, to a token count of `100000` or more."
 - https://code.claude.com/docs/en/costs: "compacting a large context is itself a large request."
-- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "On models with a 1M window, Claude Code compacts only near 967K tokens, so the end of a long session is the expensive part."
-- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "So I set a 400K window and Sonnet for subagents. Comparing the month before with the week after, about 23K and 19K main-thread requests, context per request went from 412K to 219K and cost per request fell 38% at API list prices."
-- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "The catch is more summaries, and each is a pause: 79 seconds on average in my sessions."
+- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "Claude Code compacted only near 967K tokens then, and two thirds of my main-thread cost went to requests with more than 400K in context."
+- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "Since version 2.1.334 Claude Code compacts near 400K by itself on most models with a 1M window."
+- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "In my last 30 days they made 39% of all cost."
+- https://raw.githubusercontent.com/localixai/tokendoctor/main/plugins/tokendoctor/README.md: "a summary on Opus 5.6 paused the work for 54 seconds (the median of 35)."
 
 ---
 
