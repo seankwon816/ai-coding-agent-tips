@@ -35,6 +35,8 @@ The command in step 1 needs Python 3.10 or later and installs nothing. It exits 
 python3 scripts/audit_agent_configs.py .
 ```
 
+See the [2026-12-06 100-repo static configuration scan report](reports/2026-12-06/README.md) for anonymized aggregate counts, methodology, correction history, and `verify.py`.
+
 <details>
 <summary>What the auditor checks (25 built-in rules)</summary>
 

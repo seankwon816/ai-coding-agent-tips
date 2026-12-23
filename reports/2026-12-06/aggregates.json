@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0.0",
+  "report_date": "2026-12-06",
+  "corrected_date": "2026-12-23",
+  "scanned_at_utc": "2026-12-06T22:16:06-0500",
+  "anonymization_note": "Contains aggregate counts and cross-tabulations only. Individual repository names, URLs, file contents, and secret fragments are omitted.",
+  "cohort": {
+    "sample_size": 100,
+    "candidate_pool_before_top100_star_filter": 370,
+    "stars_min": 47,
+    "stars_50th_repo": 109,
+    "stars_51st_repo": 107,
+    "stars_median": 108.0,
+    "stars_max": 12649,
+    "repos_with_100plus_stars": 55,
+    "repos_with_1000plus_stars": 2,
+    "config_file_presence_repos": {
+      ".claude-plugin/asi/.mcp.json": 1,
+      ".claude/.claude/settings.local.json": 1,
+      ".claude/settings.json": 41,
+      ".claude/settings.local.json": 6,
+      ".cursor/hooks.json": 4,
+      ".cursor/mcp.json": 39,
+      ".dockerignore": 15,
+      ".env": 2,
+      ".gitignore": 99,
+      ".mcp.json": 42,
+      "AGENTS.md": 44,
+      "CLAUDE.md": 51,
+      "Dockerfile": 13,
+      "adapters/codex/hacker-bob/.mcp.json": 1,
+      "apps/sample-realtime-chat/.cursor/mcp.json": 1,
+      "apps/starter-bun-react-app/.cursor/mcp.json": 1,
+      "apps/starter-bun-rest-api/.cursor/mcp.json": 1,
+      "apps/starter-deno-rest-api/.cursor/mcp.json": 1,
+      "apps/starter-express-rest-api/.cursor/mcp.json": 1,
+      "apps/starter-nextjs/.cursor/mcp.json": 1,
+      "claude/.mcp.json": 1,
+      "cli/.mcp.json": 1,
+      "ies/music-topos/.cursor/mcp.json": 1,
+      "ies/music-topos/.mcp.json": 1,
+      "nextjs-ai-chatbot/.cursor/mcp.json": 1
+    }
+  },
+  "summary_conditions": {
+    "raw_all_flags": {
+      "repos_flagged": 37,
+      "total_flags": 59,
+      "high_repos": 28,
+      "high_flags": 35,
+      "medium_repos": 15,
+      "medium_flags": 24,
+      "both_high_and_medium_repos": 6
+    },
+    "excluding_template_secret_flags": {
+      "repos_flagged": 34,
+      "total_flags": 55,
+      "high_repos": 24,
+      "high_flags": 31,
+      "medium_repos": 15,
+      "medium_flags": 24,
+      "both_high_and_medium_repos": 5
+    },
+    "excluding_template_secret_and_gitignore_flags": {
+      "repos_flagged": 22,
+      "total_flags": 36,
+      "high_repos": 10,
+      "high_flags": 12,
+      "medium_repos": 15,
+      "medium_flags": 24,
+      "both_high_and_medium_repos": 3
+    },
+    "excluding_template_secret_gitignore_and_docker_flags": {
+      "repos_flagged": 21,
+      "total_flags": 32,
+      "high_repos": 7,
+      "high_flags": 8,
+      "medium_repos": 15,
+      "medium_flags": 24,
+      "both_high_and_medium_repos": 1
+    }
+  },
+  "unignored_claude_local_settings_crosstab": {
+    "project_only": {
+      "repos": 37,
+      "flagged": 14
+    },
+    "local_only": {
+      "repos": 2,
+      "flagged": 2
+    },
+    "both": {
+      "repos": 4,
+      "flagged": 3
+    },
+    "neither": {
+      "repos": 57,
+      "flagged": 0
+    }
+  },
+  "raw_flags_per_repo_distribution": {
+    "0": 63,
+    "1": 22,
+    "2": 9,
+    "3": 5,
+    "4": 1
+  },
+  "files_scanned_buckets": {
+    "1-2": {
+      "repos": 24,
+      "raw_flagged_repos": 4,
+      "flagged_excluding_template_secrets": 3
+    },
+    "3-4": {
+      "repos": 54,
+      "raw_flagged_repos": 18,
+      "flagged_excluding_template_secrets": 17
+    },
+    "5+": {
+      "repos": 22,
+      "raw_flagged_repos": 15,
+      "flagged_excluding_template_secrets": 14
+    }
+  },
+  "findings_by_code": {
+    "UNIGNORED_CLAUDE_LOCAL_SETTINGS": {
+      "severity": "HIGH",
+      "repos": 19,
+      "flags": 19
+    },
+    "MCP_UNPINNED_NPX": {
+      "severity": "MEDIUM",
+      "repos": 12,
+      "flags": 17
+    },
+    "DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS": {
+      "severity": "HIGH",
+      "repos": 4,
+      "flags": 4
+    },
+    "MCP_INLINE_SECRET": {
+      "severity": "HIGH",
+      "repos": 4,
+      "flags": 4
+    },
+    "PERMISSIONS_BROAD_ALLOW_WILDCARD": {
+      "severity": "HIGH",
+      "repos": 4,
+      "flags": 4
+    },
+    "MCP_AUTO_APPROVE_ALL_PROJECT_SERVERS": {
+      "severity": "HIGH",
+      "repos": 3,
+      "flags": 3
+    },
+    "CURSOR_HOOK_FAIL_OPEN": {
+      "severity": "MEDIUM",
+      "repos": 2,
+      "flags": 4
+    },
+    "CLAUDE_ENV_READ_NOT_DENIED": {
+      "severity": "MEDIUM",
+      "repos": 1,
+      "flags": 1
+    },
+    "PERMISSIONS_BYPASS_DEFAULT": {
+      "severity": "HIGH",
+      "repos": 1,
+      "flags": 1
+    },
+    "PRETOOLUSE_MISSING_ONFAILURE_BLOCK": {
+      "severity": "MEDIUM",
+      "repos": 1,
+      "flags": 1
+    },
+    "SANDBOX_EXCLUDED_COMMANDS": {
+      "severity": "MEDIUM",
+      "repos": 1,
+      "flags": 1
+    }
+  }
+}
