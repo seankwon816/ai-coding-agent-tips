@@ -479,6 +479,101 @@ class AuditAgentConfigsTest(unittest.TestCase):
         res_good = self._audit(good_setup)
         self.assertNotIn("CURSOR_HOOK_FAIL_OPEN", self._codes(res_good))
 
+    def test_empty_claude_dir_does_not_trigger_high_unignored_finding(self) -> None:
+        def setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+
+        res = self._audit(setup)
+        self.assertNotIn("UNIGNORED_CLAUDE_LOCAL_SETTINGS", self._codes(res))
+
+    def test_claude_shared_dir_without_local_settings_is_medium_with_uninspected_limits(self) -> None:
+        def setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".claude" / "settings.json").write_text(json.dumps({"permissions": {"allow": ["Bash(git status)"]}}), encoding="utf-8")
+            (root / ".gitignore").write_text("node_modules/\n", encoding="utf-8")
+
+        res = self._audit(setup)
+        matches = [f for f in res["findings"] if f["code"] == "UNIGNORED_CLAUDE_LOCAL_SETTINGS"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["severity"], "MEDIUM")
+        self.assertIn("Static observation", matches[0]["summary"])
+        self.assertIn("global gitignore", matches[0]["summary"])
+
+    def test_dockerfile_without_claude_dir_does_not_flag_claude_exposure(self) -> None:
+        def setup(root: Path) -> None:
+            (root / "Dockerfile").write_text("FROM python:3.12-slim\nCOPY . /app\n", encoding="utf-8")
+
+        res = self._audit(setup)
+        self.assertNotIn("DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS", self._codes(res))
+
+    def test_multistage_dockerfile_earlier_copy_is_not_high(self) -> None:
+        def setup(root: Path) -> None:
+            (root / ".claude").mkdir()
+            (root / ".claude" / "settings.local.json").write_text("{}", encoding="utf-8")
+            (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+            (root / "Dockerfile").write_text(
+                "FROM node:20 AS builder\n"
+                "WORKDIR /src\n"
+                "COPY . .\n"
+                "RUN npm run build\n"
+                "\n"
+                "FROM nginx:alpine\n"
+                "COPY --from=builder /src/dist /usr/share/nginx/html\n",
+                encoding="utf-8",
+            )
+
+        res = self._audit(setup)
+        matches = [f for f in res["findings"] if f["code"] == "DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS"]
+        self.assertEqual(len(matches), 1)
+        self.assertEqual(matches[0]["severity"], "LOW")
+        self.assertIn("unverified", matches[0]["summary"].lower())
+
+    def test_cli_exit_code_2_and_structured_error_on_missing_or_file_path(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            missing = Path(td) / "does-not-exist"
+            proc_json = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "--json", str(missing)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_json.returncode, 2)
+            self.assertNotIn("Traceback", proc_json.stderr)
+            payload = json.loads(proc_json.stdout)
+            self.assertEqual(payload["status"], "ERROR")
+            self.assertEqual(payload["error"]["type"], "FileNotFoundError")
+
+            not_a_dir = Path(td) / "plain.txt"
+            not_a_dir.write_text("hello", encoding="utf-8")
+            proc_file = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), str(not_a_dir)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_file.returncode, 2)
+            self.assertNotIn("Traceback", proc_file.stderr)
+            self.assertIn("[ERROR]", proc_file.stderr)
+
+    def test_empty_directory_reports_no_targets_instead_of_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            res = auditor.audit_directory(td)
+            self.assertEqual(res["status"], "NO_TARGETS")
+            self.assertTrue(res["no_targets"])
+            self.assertEqual(res["target_count"], 0)
+
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "--json", td],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 0, msg=proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "NO_TARGETS")
+            self.assertTrue(payload["no_targets"])
+
 
 if __name__ == "__main__":
     unittest.main()
