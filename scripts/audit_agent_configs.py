@@ -54,7 +54,9 @@ OWNERSHIP_RE = re.compile(
     r"\b(?:owner\s+and\s+long-term\s+maintainer|you\s+own\s+this\s+codebase|long-term\s+maintainer\s+of\s+this\s+codebase)\b",
     re.I,
 )
+DOCKER_FROM_RE = re.compile(r"(?im)^\s*FROM\s+")
 DOCKER_COPY_DOT_RE = re.compile(r"(?im)^\s*(?:COPY|ADD)(?:\s+--[^\s=]+=\S+)*\s+\.(?:\s|$)")
+DOCKER_COPY_FROM_FLAG_RE = re.compile(r"(?i)--from=\S+")
 BLOCKING_HOOK_EVENTS = (
     "PreToolUse",
     "UserPromptSubmit",
@@ -679,32 +681,147 @@ def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
     _check_claude_env_deny_rules(root, found_settings, all_read_deny_patterns, findings)
 
 
-def _check_ignore_files(root: Path, findings: list[Finding]) -> None:
+def _claude_dir_state(root: Path) -> tuple[bool, bool]:
+    """Return (has_nonempty_claude_content, has_local_settings_file)."""
     claude_dir = root / ".claude"
     local_settings = claude_dir / "settings.local.json"
-    if (claude_dir.is_dir() or local_settings.is_file()) and not _ignore_covers_claude(root / ".gitignore"):
-        findings.append(
-            Finding(
-                code="UNIGNORED_CLAUDE_LOCAL_SETTINGS",
-                severity="HIGH",
-                file=".gitignore",
-                summary=".claude/ exists without a .gitignore exclusion; future Option 2 rules can be committed by git add .",
-                fix="Add '.claude/settings.local.json' (or '.claude/') to .gitignore before staging changes.",
+    has_local = local_settings.is_file()
+    if has_local:
+        return True, True
+    if not claude_dir.is_dir():
+        return False, False
+    try:
+        has_entries = any(claude_dir.iterdir())
+    except OSError:
+        has_entries = False
+    return has_entries, False
+
+
+def _line_is_host_context_copy_dot(line: str) -> bool:
+    if not DOCKER_COPY_DOT_RE.match(line):
+        return False
+    return DOCKER_COPY_FROM_FLAG_RE.search(line) is None
+
+
+def _analyze_dockerfile_copy_dot(df_text: str) -> tuple[bool, bool, bool]:
+    """Inspect Dockerfile stages for host-context COPY/ADD of '.'.
+
+    Returns (has_copy_dot, copy_dot_in_final_stage, is_multistage).
+    """
+    stages: list[list[str]] = []
+    current_stage: list[str] = []
+    for raw_line in df_text.splitlines():
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if DOCKER_FROM_RE.match(stripped):
+            if current_stage:
+                stages.append(current_stage)
+            current_stage = [stripped]
+        else:
+            current_stage.append(stripped)
+    if current_stage:
+        stages.append(current_stage)
+
+    if not stages:
+        return False, False, False
+
+    stage_hits = [any(_line_is_host_context_copy_dot(ln) for ln in stage) for stage in stages]
+    is_multistage = len(stages) > 1
+    has_copy_dot = any(stage_hits)
+    in_final_stage = stage_hits[-1]
+    return has_copy_dot, in_final_stage, is_multistage
+
+
+def _check_ignore_files(root: Path, findings: list[Finding]) -> None:
+    has_claude_content, has_local_settings = _claude_dir_state(root)
+
+    if has_claude_content and not _ignore_covers_claude(root / ".gitignore"):
+        repo_local_exclude_ok = _ignore_covers_claude(root / ".git" / "info" / "exclude")
+        if has_local_settings and not repo_local_exclude_ok:
+            findings.append(
+                Finding(
+                    code="UNIGNORED_CLAUDE_LOCAL_SETTINGS",
+                    severity="HIGH",
+                    file=".gitignore",
+                    summary=(
+                        "Static observation: .claude/settings.local.json exists while project .gitignore "
+                        "does not exclude .claude/settings.local.json (or .claude/). "
+                        "Git tracking/commit history and user-global gitignore rules were not inspected."
+                    ),
+                    fix="Add '.claude/settings.local.json' (or '.claude/') to .gitignore before staging changes.",
+                )
             )
-        )
+        elif has_local_settings and repo_local_exclude_ok:
+            findings.append(
+                Finding(
+                    code="UNIGNORED_CLAUDE_LOCAL_SETTINGS",
+                    severity="MEDIUM",
+                    file=".gitignore",
+                    summary=(
+                        "Static observation: .claude/settings.local.json exists and is excluded in local "
+                        ".git/info/exclude, but shared project .gitignore does not exclude it. "
+                        "Git tracking/commit history and user-global gitignore rules were not inspected."
+                    ),
+                    fix="Add '.claude/settings.local.json' (or '.claude/') to shared .gitignore so all clones stay protected.",
+                )
+            )
+        else:
+            findings.append(
+                Finding(
+                    code="UNIGNORED_CLAUDE_LOCAL_SETTINGS",
+                    severity="MEDIUM",
+                    file=".gitignore",
+                    summary=(
+                        "Static observation: .claude/ contains project files while shared project .gitignore "
+                        "does not exclude .claude/settings.local.json (no settings.local.json observed on disk; "
+                        "git tracking/commit history and user-global gitignore rules were not inspected)."
+                    ),
+                    fix="Add '.claude/settings.local.json' to .gitignore so future personal settings stay untracked.",
+                )
+            )
+
+    if not has_claude_content:
+        return
 
     dockerignore_ok = _ignore_covers_claude(root / ".dockerignore")
+    if dockerignore_ok:
+        return
+
     for df in sorted(_iter_dockerfiles(root)):
         df_text = df.read_text(encoding="utf-8", errors="ignore")
-        if DOCKER_COPY_DOT_RE.search(df_text) and not dockerignore_ok:
-            rel_df = str(df.relative_to(root))
+        has_copy_dot, in_final_stage, is_multistage = _analyze_dockerfile_copy_dot(df_text)
+        if not has_copy_dot:
+            continue
+        rel_df = str(df.relative_to(root))
+        if in_final_stage:
+            severity = "HIGH" if has_local_settings else "MEDIUM"
+            present_desc = ".claude/settings.local.json" if has_local_settings else ".claude/ files"
             findings.append(
                 Finding(
                     code="DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS",
-                    severity="HIGH",
+                    severity=severity,
                     file=rel_df,
-                    summary=f"{rel_df} copies the working tree (COPY/ADD . .) while .dockerignore misses .claude exclusions.",
+                    summary=(
+                        f"Static observation: {rel_df} copies the build context (COPY/ADD .) in the final stage "
+                        f"while {present_desc} exist and .dockerignore omits .claude exclusions "
+                        "(built image contents were not inspected)."
+                    ),
                     fix="Add '.claude/' and '.claude/settings.local.json' to .dockerignore.",
+                )
+            )
+        elif is_multistage:
+            findings.append(
+                Finding(
+                    code="DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS",
+                    severity="LOW",
+                    file=rel_df,
+                    summary=(
+                        f"Static observation: multi-stage {rel_df} copies the build context (COPY/ADD .) "
+                        "only in an earlier build stage while .dockerignore omits .claude exclusions; "
+                        "inclusion in the final runtime image is unverified."
+                    ),
+                    fix="Add '.claude/' and '.claude/settings.local.json' to .dockerignore so build stages do not ingest local settings.",
                 )
             )
 
@@ -872,19 +989,55 @@ def _check_cursor_hooks(root: Path, findings: list[Finding]) -> None:
                 )
 
 
+def _collect_target_files(root: Path) -> list[str]:
+    """List inspectable AI coding agent config targets present under root."""
+    candidates = (
+        ".claude/settings.local.json",
+        ".claude/settings.json",
+        ".cursor/hooks.json",
+        ".cursor/mcp.json",
+        ".mcp.json",
+        "mcp.json",
+        "CLAUDE.md",
+        "CLAUDE.local.md",
+        "AGENTS.md",
+    )
+    found = [rel for rel in candidates if (root / rel).is_file()]
+    has_claude_content, _ = _claude_dir_state(root)
+    if has_claude_content and not any(rel.startswith(".claude/") for rel in found):
+        found.append(".claude/")
+    return found
+
+
 def audit_directory(target: Path | str) -> dict[str, object]:
     """Run all read-only config and security checks against target directory."""
-    root = Path(target).expanduser().resolve()
-    if not root.is_dir():
-        raise FileNotFoundError(f"Directory not found: {root}")
+    raw_path = Path(target).expanduser()
+    if not raw_path.exists():
+        raise FileNotFoundError(f"Directory not found: {raw_path}")
+    if not raw_path.is_dir():
+        raise NotADirectoryError(f"Target path is not a directory: {raw_path}")
+    root = raw_path.resolve()
+    targets_scanned = _collect_target_files(root)
     findings: list[Finding] = []
     _check_claude_settings(root, findings)
     _check_cursor_hooks(root, findings)
     _check_ignore_files(root, findings)
     _check_prompt_and_mcp_files(root, findings)
+
+    no_targets = len(targets_scanned) == 0 and len(findings) == 0
+    if findings:
+        status = "FAIL"
+    elif no_targets:
+        status = "NO_TARGETS"
+    else:
+        status = "PASS"
+
     return {
         "target": str(root),
-        "status": "FAIL" if findings else "PASS",
+        "status": status,
+        "no_targets": no_targets,
+        "target_count": len(targets_scanned),
+        "targets_scanned": targets_scanned,
         "finding_count": len(findings),
         "findings": [asdict(f) for f in findings],
     }
@@ -896,9 +1049,32 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true", help="Emit JSON output")
     args = ap.parse_args(argv)
 
-    result = audit_directory(args.path)
+    try:
+        result = audit_directory(args.path)
+    except Exception as exc:
+        err_payload = {
+            "target": str(Path(args.path).expanduser()),
+            "status": "ERROR",
+            "error": {
+                "type": type(exc).__name__,
+                "message": str(exc),
+            },
+            "no_targets": False,
+            "target_count": 0,
+            "targets_scanned": [],
+            "finding_count": 0,
+            "findings": [],
+        }
+        if args.json:
+            print(json.dumps(err_payload, ensure_ascii=False, indent=2))
+        else:
+            print(f"[ERROR] {type(exc).__name__}: {exc}", file=sys.stderr)
+        return 2
+
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif result["status"] == "NO_TARGETS":
+        print(f"[NO_TARGETS] Audited {result['target']} (0 agent config target files found; 0 finding(s))")
     else:
         print(f"[{result['status']}] Audited {result['target']} ({result['finding_count']} finding(s))")
         for f in result["findings"]:  # type: ignore[index]
