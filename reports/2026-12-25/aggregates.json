@@ -1,0 +1,82 @@
+{
+ "repos": 1156,
+ "original_cohort": 100,
+ "new_cohort": 1056,
+ "flagged_dec10": 461,
+ "flagged_dec25": 464,
+ "active_since_dec10": 439,
+ "after": {
+  "flagged_active": 178,
+  "cleared": 2
+ },
+ "control": {
+  "flagged_active": 190,
+  "cleared": 2
+ },
+ "repos_with_mcp_file": 635,
+ "mcp_no_exact_version": 197,
+ "stars100": {
+  "repos": 126,
+  "owner_covered": 17,
+  "owner_explicit": 3
+ },
+ "ioc_repos": 0,
+ "flags_dec25": {
+  "MCP_NO_EXACT_VERSION": 197,
+  "CURSOR_HOOK_FAIL_OPEN": 175,
+  "UNIGNORED_CLAUDE_LOCAL_SETTINGS": 57,
+  "CLAUDE_ENV_READ_NOT_DENIED": 33,
+  "PERMISSIONS_BROAD_ALLOW_WILDCARD": 28,
+  "MCP_AUTO_APPROVE_ALL_PROJECT_SERVERS": 25,
+  "DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS": 15,
+  "PRETOOLUSE_MISSING_ONFAILURE_BLOCK": 9,
+  "SANDBOX_UNSANDBOXED_FALLBACK": 9,
+  "PERMISSIONS_BYPASS_DEFAULT": 6,
+  "SANDBOX_EXCLUDED_COMMANDS": 6,
+  "HOOK_EXIT1_NONBLOCKING": 3,
+  "SANDBOX_DENYREAD_UNMIRRORED": 2,
+  "CLAUDE_LOCAL_INLINE_SECRET": 1
+ },
+ "sensitivity": {
+  "all|control": [
+   2,
+   2,
+   190
+  ],
+  "all|after": [
+   2,
+   3,
+   178
+  ],
+  "no cursor-hook rule|control": [
+   2,
+   2,
+   125
+  ],
+  "no cursor-hook rule|after": [
+   2,
+   3,
+   118
+  ],
+  "stars>=10|control": [
+   2,
+   2,
+   93
+  ],
+  "stars>=10|after": [
+   2,
+   3,
+   88
+  ],
+  "stars>=100|control": [
+   1,
+   1,
+   39
+  ],
+  "stars>=100|after": [
+   1,
+   1,
+   39
+  ]
+ }
+}

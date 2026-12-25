@@ -10,3 +10,9 @@ Following an independent technical audit of the December 6, 2026 scan materials 
 4. **HIGH-severity count clarification:** Clarified `24 HIGH` as **24 repositories (31 HIGH-severity flags total)** after excluding 4 template `MCP_INLINE_SECRET` matches.
 5. **Scanner rule count transparency:** Noted that the historical scan header listed 24 rules while the current script contains 25 rules, and the exact historical commit SHA was not recorded.
 6. **Public verification bundle:** Published [`aggregates.json`](aggregates.json), [`verify.py`](verify.py), [`methodology.md`](methodology.md), and this correction log at a permanent repository URL.
+
+## 2026-12-25
+
+During the follow-up 1,156-repository before-and-after rescan ([`reports/2026-12-25/README.md`](../2026-12-25/README.md)), we identified an undercount in the December 6 `MCP_UNPINNED_NPX` check:
+
+1. **Unpinned MCP `npx` count (`12/100` corrected to `24/100`):** The December 6 scanner treated floating tags such as `@latest` as pinned versions, so it reported `12 of 100` repositories under `MCP_UNPINNED_NPX`. Counting only exact semantic versions as pinned raises the original 100-repository cohort count to **24 of 100**. The frozen December 6 `aggregates.json` snapshot is preserved as scanned, and the December 25 follow-up report uses the corrected exact-version check.
