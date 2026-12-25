@@ -24,7 +24,7 @@ Of 100 public repositories selected by star count from four GitHub configuration
 | Rule code | Severity | Repos flagged | Total flags | Scope note |
 | :--- | :---: | :---: | :---: | :--- |
 | `UNIGNORED_CLAUDE_LOCAL_SETTINGS` | HIGH | 19 | 19 | 17/41 (41.5%) of repos with `.claude/settings.json`; 19/43 (44.2%) of repos with `.claude/settings.json` or `.claude/settings.local.json`. Cannot verify developer global gitignore. |
-| `MCP_UNPINNED_NPX` | MEDIUM | 12 | 17 | `npx -y` entries in `.mcp.json` or `.cursor/mcp.json` without an `@` suffix as scanned on Dec 6. **2026-12-25 correction:** that scanner treated floating tags like `@latest` as pinned; counting only exact versions raises this cohort to **24 / 100** (see [`corrections.md`](corrections.md) and [`reports/2026-12-25/README.md`](../2026-12-25/README.md)). |
+| `MCP_UNPINNED_NPX` | MEDIUM | 12 | 17 | `npx -y` entries in `.mcp.json` or `.cursor/mcp.json` without an `@` suffix as scanned on Dec 6. **2026-12-25 correction:** that scanner treated floating tags like `@latest` as pinned and missed npx launches without `-y` or through a wrapper; the corrected check raises this cohort to **24 / 100** (see [`corrections.md`](corrections.md) and [`reports/2026-12-25/README.md`](../2026-12-25/README.md)). |
 | `DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS` | HIGH | 4 | 4 | `Dockerfile` uses `COPY . .` or `ADD . .` without `.claude/` in `.dockerignore`; final built image contents were not inspected. |
 | `PERMISSIONS_BROAD_ALLOW_WILDCARD` | HIGH | 4 | 4 | 4/41 (9.8%) of repos with `.claude/settings.json` declare `Bash`, `Bash(*)`, or `WebFetch(*)` in `permissions.allow`. |
 | `MCP_AUTO_APPROVE_ALL_PROJECT_SERVERS` | HIGH | 3 | 3 | Declares `enableAllProjectMcpServers: true`. |

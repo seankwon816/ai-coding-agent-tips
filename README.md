@@ -35,7 +35,7 @@ The command in step 1 needs Python 3.10 or later and installs nothing. It exits 
 python3 scripts/audit_agent_configs.py .
 ```
 
-See the [2026-12-25 1,156-repo before-and-after report](reports/2026-12-25/README.md) (including the `@latest` version-pinning correction) and the [2026-12-06 100-repo static configuration scan report](reports/2026-12-06/README.md) for anonymized aggregate counts, methodology, correction history, and `verify.py`.
+See the [2026-12-25 1,156-repo before-and-after report](reports/2026-12-25/README.md) (including the version-pinning correction) and the [2026-12-06 100-repo static configuration scan report](reports/2026-12-06/README.md) for anonymized aggregate counts, methodology, correction history, and `verify.py`.
 
 <details>
 <summary>What the auditor checks (25 built-in rules)</summary>
@@ -58,7 +58,7 @@ See the [2026-12-25 1,156-repo before-and-after report](reports/2026-12-25/READM
     Fix: Run /permissions in Claude Code, remove literal secret allow rules, and pass $ENV_VAR names instead.
   - [HIGH] UNIGNORED_CLAUDE_LOCAL_SETTINGS (.gitignore): .claude/ exists without a .gitignore exclusion; future Option 2 rules can be committed by git add .
     Fix: Add '.claude/settings.local.json' (or '.claude/') to .gitignore before staging changes.
-  - [MEDIUM] MCP_UNPINNED_NPX (.mcp.json): .mcp.json server 'docs' launches '@modelcontextprotocol/server-filesystem' via npx -y without a pinned @version.
+  - [MEDIUM] MCP_UNPINNED_NPX (.mcp.json): .mcp.json server 'docs' launches '@modelcontextprotocol/server-filesystem' via npx without an exact pinned @version.
     Fix: Pin exact package versions (pkg@1.2.3) or isolate sessions with managed-mcp.json and --strict-mcp-config.
 ```
 

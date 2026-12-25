@@ -118,6 +118,23 @@ class AuditAgentConfigsTest(unittest.TestCase):
         self.assertIn("MCP_UNPINNED_NPX", codes)
         self.assertIn("MCP_INLINE_SECRET", codes)
 
+    def test_npx_requires_exact_version(self) -> None:
+        def flagged(command: str, *args: str) -> bool:
+            cfg = json.dumps({"mcpServers": {"s": {"command": command, "args": list(args)}}})
+            res = self._audit(lambda root: (root / ".mcp.json").write_text(cfg, encoding="utf-8"))
+            return "MCP_UNPINNED_NPX" in self._codes(res)
+
+        for spec in ("pkg", "@s/pkg", "pkg@latest", "@s/pkg@latest", "pkg@^1.2.3", "pkg@1", "@s/pkg@next"):
+            self.assertTrue(flagged("npx", "-y", spec), spec)
+        for spec in ("pkg@1.2.3", "@s/pkg@1.2.3", "@s/pkg@1.2.3-beta.1", "./local", "${PKG}"):
+            self.assertFalse(flagged("npx", "-y", spec), spec)
+        self.assertTrue(flagged("npx", "@s/pkg"))
+        self.assertTrue(flagged("cmd", "/c", "npx", "-y", "pkg"))
+        self.assertTrue(flagged("npx", "--package=pkg", "bin"))
+        self.assertFalse(flagged("npx", "-p", "pkg@1.2.3", "bin"))
+        self.assertFalse(flagged("node", "server.js"))
+        self.assertFalse(flagged("npx"))
+
     def test_mcp_pinned_npx_and_env_var_placeholder_passes(self) -> None:
         def setup(root: Path) -> None:
             (root / ".mcp.json").write_text(

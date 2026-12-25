@@ -28,7 +28,9 @@ Other findings on December 25:
 
 ## Correction to our December 6 numbers
 
-Our scanner treated tags such as "@latest" as pinned versions, so it undercounted. The December 6 report said 12 of 100 repositories started MCP servers without a pinned version. Counting only exact versions as pinned, the number is 24 of 100. This report uses the corrected check.
+The December 6 report said 12 of 100 repositories started MCP servers without a pinned version. The scanner undercounted for two reasons. It accepted tags such as "@latest" as pinned versions, which hid 4 repositories. It also missed npx launches without the "-y" flag or through a wrapper command, which hid 8 more. The corrected count for the same 100 repositories is 24.
+
+An earlier version of this page, published the same day, gave "@latest" as the only reason. The counts have not changed. The scanner in this repository now catches both cases, and a separately written check gives the same totals: 24 of the original 100, and 197 across all 1,156.
 
 ## Limits
 

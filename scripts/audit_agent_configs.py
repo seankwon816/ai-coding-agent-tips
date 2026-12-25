@@ -826,12 +826,41 @@ def _check_ignore_files(root: Path, findings: list[Finding]) -> None:
             )
 
 
+EXACT_NPM_VERSION_RE = re.compile(r"^v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$")
+
+
 def _is_pinned_npm_spec(pkg: str) -> bool:
-    if pkg.startswith((".", "/", "~", "http://", "https://", "git+", "file:")):
-        return True
-    if pkg.startswith("@"):
-        return "/" in pkg and "@" in pkg.split("/", 1)[1]
-    return "@" in pkg
+    """True only for an exact version. Tags (@latest) and ranges (@^1.2.0, @1) can change between runs."""
+    if pkg.startswith((".", "/", "~", "$", "<", "http://", "https://", "git+", "github:", "file:")):
+        return True  # local path, URL, or placeholder: not a registry version this check can judge
+    _, sep, version = pkg[1:].partition("@") if pkg.startswith("@") else pkg.partition("@")
+    return bool(sep) and EXACT_NPM_VERSION_RE.match(version) is not None
+
+
+def _npx_package(cfg: dict[str, object]) -> str | None:
+    """Package spec an MCP server entry launches through npx, or None.
+
+    Covers a direct npx command, wrappers such as `cmd /c npx`, and -p/--package.
+    -y is not required: npx skips its install prompt when stdin is not a terminal,
+    which is how MCP clients start stdio servers.
+    """
+    args = cfg.get("args")
+    words = str(cfg.get("command") or "").split()
+    for arg in args if isinstance(args, list) else []:
+        if isinstance(arg, str):
+            words.extend(arg.split())
+    start = next((i for i, w in enumerate(words) if re.split(r"[\\/]", w)[-1].lower() in ("npx", "npx.cmd")), None)
+    if start is None:
+        return None
+    rest = words[start + 1 :]
+    for i, word in enumerate(rest):
+        if word in ("-p", "--package"):
+            return rest[i + 1] if i + 1 < len(rest) else None
+        if word.startswith("--package="):
+            return word.split("=", 1)[1]
+        if not word.startswith("-"):
+            return word
+    return None
 
 
 def _check_mcp_file(rel: str, fp: Path, findings: list[Finding]) -> None:
@@ -884,23 +913,17 @@ def _check_mcp_file(rel: str, fp: Path, findings: list[Finding]) -> None:
                         hit_labels.append(f"{srv_name}.{block_name}.{k}")
                         redacted_examples.append(redact_match(v_clean))
 
-            cmd = str(cfg.get("command") or "").strip()
-            cmd_name = Path(cmd).name.lower() if cmd else ""
-            args = cfg.get("args")
-            if cmd_name in ("npx", "npx.cmd") and isinstance(args, list):
-                str_args = [a for a in args if isinstance(a, str)]
-                if any(a in ("-y", "--yes") for a in str_args):
-                    pkgs = [a for a in str_args if not a.startswith("-")]
-                    if pkgs and not _is_pinned_npm_spec(pkgs[0]):
-                        findings.append(
-                            Finding(
-                                code="MCP_UNPINNED_NPX",
-                                severity="MEDIUM",
-                                file=rel,
-                                summary=f"{rel} server '{srv_name}' launches '{pkgs[0]}' via npx -y without a pinned @version.",
-                                fix="Pin exact package versions (pkg@1.2.3) or isolate sessions with managed-mcp.json and --strict-mcp-config.",
-                            )
-                        )
+            pkg = _npx_package(cfg)
+            if pkg and not _is_pinned_npm_spec(pkg):
+                findings.append(
+                    Finding(
+                        code="MCP_UNPINNED_NPX",
+                        severity="MEDIUM",
+                        file=rel,
+                        summary=f"{rel} server '{srv_name}' launches '{pkg}' via npx without an exact pinned @version.",
+                        fix="Pin exact package versions (pkg@1.2.3) or isolate sessions with managed-mcp.json and --strict-mcp-config.",
+                    )
+                )
 
     if hit_labels:
         uniq_labels = ", ".join(dict.fromkeys(hit_labels[:4]))
