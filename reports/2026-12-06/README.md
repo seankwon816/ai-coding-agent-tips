@@ -60,4 +60,4 @@ Running `verify.py` checks every sum, severity split, cross-tabulation, and coho
 - [`aggregates.json`](aggregates.json): Anonymized counts, distributions, and cross-tabulations (zero repo names, URLs, or secret fragments).
 - [`verify.py`](verify.py): Zero-dependency verification script for `aggregates.json`.
 - [`methodology.md`](methodology.md): Search queries, filtering rules, scanner version notes, and cohort limitations.
-- [`corrections.md`](corrections.md): Dated log of corrections made on 2026-12-23.
+- [`corrections.md`](corrections.md): Dated log of corrections made on 2026-12-23 and 2026-12-25.

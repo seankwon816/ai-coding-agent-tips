@@ -43,10 +43,10 @@ Set `"failClosed": true` explicitly on every security-critical pre-execution hoo
 }
 ```
 
-Then run the zero-dependency local auditor in this repo to flag any pre-execution hook in `.cursor/hooks.json` that omits `failClosed: true` (alongside Claude Code `PreToolUse` hooks missing `onFailure: "block"`):
+Then run the zero-dependency local auditor against your project folder (from a local clone of this repo, or with the pinned `audit.py` in [README](../README.md)) to flag any pre-execution hook in `.cursor/hooks.json` that omits `failClosed: true` (alongside Claude Code `PreToolUse` hooks missing `onFailure: "block"`):
 
 ```bash
-python3 scripts/audit_agent_configs.py .
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source

@@ -39,10 +39,10 @@ Remove blanket wildcards (`Bash`, `Bash(*)`, `WebFetch(*)`, `mcp__*`) from `perm
 }
 ```
 
-Scan `.claude/settings.json` and `.claude/settings.local.json` for blanket wildcard `permissions.allow` rules or `bypassPermissions` defaults:
+Scan `.claude/settings.json` and `.claude/settings.local.json` in your project folder (from a local clone of this repo, or with the pinned `audit.py` in [README](../README.md)) for blanket wildcard `permissions.allow` rules or `bypassPermissions` defaults:
 
 ```bash
-python3 scripts/audit_agent_configs.py .
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source

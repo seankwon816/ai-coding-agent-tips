@@ -1,7 +1,13 @@
 """Repository hygiene and Markdown integrity tests for ai-coding-agent-tips."""
 from __future__ import annotations
 
+import hashlib
+import json
 import re
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,8 +15,13 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 README_PATH = REPO_ROOT / "README.md"
 AUDITOR_PATH = REPO_ROOT / "scripts" / "audit_agent_configs.py"
 TIPS_DIR = REPO_ROOT / "tips"
+REPORTS_DIR = REPO_ROOT / "reports"
 
-PRODUCT_RE = re.compile(r"\b(?:for[- ]?agent|clev[- ]?agent)\b|foragent\.io|clevagent\.io|foragent-skills", re.I)
+PRODUCT_RE = re.compile(
+    r"\b(?:for[- ]?agent|clev[- ]?agent|giv[- ]?agent)\b|foragent\.io|clevagent\.io|givagent\.io|foragent-skills|givagent-mcp",
+    re.I,
+)
+REMOTE_PIPE_EXEC_RE = re.compile(r"\b(?:curl|wget)\b[^\n]*\|\s*(?:python3?|sh|bash)\b", re.I)
 SRC_LINE_RE = re.compile(r'^- \S+: ".*"\s*$', re.M)
 RULE_CODE_RE = re.compile(r'code="([A-Z][A-Z0-9_]+)"')
 
@@ -61,16 +72,43 @@ class RepoIntegrityTest(unittest.TestCase):
         self.assertEqual(topic_counts, actual_counts, "Browse by Topic counts must match category table row counts")
         self.assertEqual(sum(topic_counts.values()), tip_count)
 
-    def test_readme_opens_with_three_starting_points(self) -> None:
+    def test_readme_opens_with_three_starting_points_and_safe_pinned_audit(self) -> None:
         readme = README_PATH.read_text(encoding="utf-8")
         first_section = re.search(r"(?m)^## (.+)$", readme)
         self.assertIsNotNone(first_section)
         self.assertEqual(first_section.group(1), "Pick Your Starting Point")
         block = re.search(r"(?ms)^## Pick Your Starting Point\n(.*?)(?=^## )", readme).group(1)
         self.assertEqual(re.findall(r"(?m)^\*\*(\d)\. ", block), ["1", "2", "3"])
-        self.assertIn("scripts/audit_agent_configs.py | python3 - .", block)
+        self.assertIn("reports/2026-12-25/README.md", block)
         self.assertIn("rules/AGENTS.minimal-diffs.md", block)
         self.assertIn("(#browse-by-topic)", block)
+
+        # Enforce safe pinned download: never pipe curl into python3 or point raw download at /main/
+        self.assertIsNone(REMOTE_PIPE_EXEC_RE.search(readme), "README.md must not pipe remote downloads directly into python/shell")
+        self.assertNotIn(
+            "raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/main/scripts/audit_agent_configs.py",
+            readme,
+            "README.md must pin a 40-char commit SHA instead of /main/ for raw auditor downloads",
+        )
+        m_pin = re.search(
+            r"raw\.githubusercontent\.com/seankwon816/ai-coding-agent-tips/([0-9a-f]{40})/scripts/audit_agent_configs\.py",
+            block,
+        )
+        self.assertIsNotNone(m_pin, "README.md must include a 40-char pinned commit SHA raw download URL")
+
+        actual_sha256 = hashlib.sha256(AUDITOR_PATH.read_bytes()).hexdigest()
+        m_sha = re.search(r"`SHA-256`:\s*`([0-9a-f]{64})`", block)
+        self.assertIsNotNone(m_sha, "README.md must document the SHA-256 of scripts/audit_agent_configs.py")
+        self.assertEqual(
+            m_sha.group(1),
+            actual_sha256,
+            "README.md SHA-256 does not match scripts/audit_agent_configs.py on disk",
+        )
+
+        # Ensure exit-code documentation covers NO_TARGETS and ERROR (exit 2)
+        self.assertIn("NO_TARGETS", readme)
+        self.assertIn("ERROR", readme)
+        self.assertIn("`2`", readme)
 
     def test_category_tables_are_collapsed(self) -> None:
         """Each category heading stays visible and its table sits inside a <details> block."""
@@ -88,7 +126,7 @@ class RepoIntegrityTest(unittest.TestCase):
             )
 
     def test_internal_links_resolve(self) -> None:
-        """Relative file links and #anchors in the root README must point to something real."""
+        """Relative file links and #anchors in root README and reports/*.md must point to something real."""
         readme = README_PATH.read_text(encoding="utf-8")
         anchors = set()
         for heading in re.findall(r"(?m)^#{1,6} (.+)$", re.sub(r"(?ms)^```.*?^```", "", readme)):
@@ -99,6 +137,18 @@ class RepoIntegrityTest(unittest.TestCase):
                 self.assertIn(target[1:], anchors, f"Broken anchor {target}")
             elif not target.startswith(("http://", "https://")):
                 self.assertTrue((REPO_ROOT / target.split("#")[0]).exists(), f"Broken link {target}")
+
+        for md_file in sorted(REPORTS_DIR.rglob("*.md")):
+            txt = md_file.read_text(encoding="utf-8")
+            for target in re.findall(r"\]\(([^)\s]+)\)", txt):
+                if target.startswith(("#", "http://", "https://")):
+                    continue
+                rel_target = target.split("#")[0]
+                resolved = (md_file.parent / rel_target).resolve()
+                self.assertTrue(
+                    resolved.exists(),
+                    f"Broken relative link {target} in {md_file.relative_to(REPO_ROOT)}",
+                )
 
     def test_readme_rule_count_matches_auditor(self) -> None:
         auditor_src = AUDITOR_PATH.read_text(encoding="utf-8")
@@ -153,11 +203,19 @@ class RepoIntegrityTest(unittest.TestCase):
             *sorted((REPO_ROOT / "rules").glob("*.md")),
             *sorted((REPO_ROOT / "scripts").glob("*.py")),
             *sorted(TIPS_DIR.glob("*.md")),
+            *sorted(REPORTS_DIR.rglob("*.md")),
+            *sorted(REPORTS_DIR.rglob("*.json")),
+            *sorted(REPORTS_DIR.rglob("*.py")),
         ]
         for p in paths:
             txt = p.read_text(encoding="utf-8")
             self.assertNotIn("\u2014", txt, f"Em dash found in {p.relative_to(REPO_ROOT)}")
             self.assertNotIn("\u2013", txt, f"En dash found in {p.relative_to(REPO_ROOT)}")
+            if p in (README_PATH, AUDITOR_PATH) or p.parent == TIPS_DIR:
+                self.assertIsNone(
+                    REMOTE_PIPE_EXEC_RE.search(txt),
+                    f"Unsafe remote pipe-to-exec command found in {p.relative_to(REPO_ROOT)}",
+                )
             check_txt = txt
             if p == README_PATH:
                 lines = txt.rstrip().splitlines()
@@ -166,6 +224,45 @@ class RepoIntegrityTest(unittest.TestCase):
                 if lines and lines[-1].strip() == allowed_footer:
                     check_txt = "\n".join(lines[:-1])
             self.assertIsNone(PRODUCT_RE.search(check_txt), f"Product mention found in {p.relative_to(REPO_ROOT)}")
+
+    def test_reports_verifiers_pass_under_optimize_and_fail_on_tamper(self) -> None:
+        required_reports = [
+            REPORTS_DIR / "README.md",
+            REPORTS_DIR / "corrections.json",
+            REPORTS_DIR / "verify_corrections.py",
+            REPORTS_DIR / "2026-12-06" / "verify.py",
+            REPORTS_DIR / "2026-12-25" / "verify.py",
+        ]
+        for p in required_reports:
+            self.assertTrue(p.is_file(), f"Missing required report artifact: {p.relative_to(REPO_ROOT)}")
+
+        for cmd in (
+            [sys.executable, "-O", str(REPORTS_DIR / "verify_corrections.py")],
+            [sys.executable, str(REPORTS_DIR / "2026-12-06" / "verify.py")],
+            [sys.executable, str(REPORTS_DIR / "2026-12-25" / "verify.py")],
+        ):
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(proc.returncode, 0, f"Verifier failed ({cmd}): {proc.stdout}\n{proc.stderr}")
+
+        # Negative test: verify_corrections.py must fail even under -O when numbers are tampered with
+        with tempfile.TemporaryDirectory() as td:
+            tmp_repo = Path(td)
+            tmp_reports = tmp_repo / "reports"
+            shutil.copytree(REPORTS_DIR, tmp_reports)
+            corr_path = tmp_reports / "corrections.json"
+            data = json.loads(corr_path.read_text(encoding="utf-8"))
+            for item in data["corrections"]:
+                if item["id"] == "dec06-mcp-unpinned-npx-undercount":
+                    item["corrected_repos_flagged"] = 25
+            corr_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+            bad_proc = subprocess.run(
+                [sys.executable, "-O", str(tmp_reports / "verify_corrections.py"), str(tmp_reports)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(bad_proc.returncode, 0, "Tampered corrections.json must fail verification under -O")
 
     def test_every_tip_has_required_sections_sources_and_backlink(self) -> None:
         for p in sorted(TIPS_DIR.glob("*.md")):

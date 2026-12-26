@@ -9,7 +9,7 @@
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
 [![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-56-059669.svg)](#verified-field-fixes-56)
 
-[Start](#pick-your-starting-point) · [1-Command Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 56 Fixes](#verified-field-fixes-56) · [Tests](#running-tests) · [Community](#community)
+[Start](#pick-your-starting-point) · [Research Reports](reports/README.md) · [Local Audit](#1-command-local-audit-python-3-stdlib-read-only) · [Starter Rules](#drop-in-starter-rules) · [Browse by Topic](#browse-by-topic) · [All 56 Fixes](#verified-field-fixes-56) · [Tests](#running-tests) · [Community](#community)
 
 </div>
 
@@ -17,25 +17,33 @@
 
 ## Pick Your Starting Point
 
-**1. Check a repo you already have.** Run this from the repo root. It reads your agent config files without changing them, then prints `[PASS]` or a list of findings with a fix for each one.
+**1. Read the verified studies and corrections.** In our [1,156-repo before-and-after scan](reports/2026-12-25/README.md), 197 of 635 repos with MCP configs launched `npx` without an exact version, and active flagged repos showed 2/190 (1.1%) vs 2/178 (1.1%) cleanup. See the [100-repo baseline correction log](reports/2026-12-06/corrections.md) (`12/100` corrected to `24/100`) and the full [reports index](reports/README.md).
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/main/scripts/audit_agent_configs.py | python3 - .
+**2. Check a repo locally without piping remote code.** Inspect the [pinned script snapshot](https://github.com/seankwon816/ai-coding-agent-tips/blob/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py), download it to a local file, and run it read-only against your project folder:
+
+```sh
+curl -fsSL -o audit.py \
+  https://raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py
+python3 -IS audit.py /path/to/your-project
 ```
 
-**2. Set ground rules for a new repo.** Copy the block in [`rules/AGENTS.minimal-diffs.md`](rules/AGENTS.minimal-diffs.md) into your `AGENTS.md` or `CLAUDE.md`. It tells the agent to touch only the files a task needs, commit renames apart from logic changes, and reference keys by variable name.
+Optional integrity check before running (`SHA-256`: `4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67`): run `shasum -a 256 audit.py` (macOS) or `sha256sum audit.py` (Linux).
 
-**3. Fix one specific problem.** Open the matching category in [Browse by Topic](#browse-by-topic). Every tip gives you the cause, a config or command to paste, and the source lines behind it.
+**3. Copy starter rules or find a fix.** Paste [`rules/AGENTS.minimal-diffs.md`](rules/AGENTS.minimal-diffs.md) into `AGENTS.md` or `CLAUDE.md`, or open the matching category in [Browse by Topic](#browse-by-topic).
 
 ## 1-Command Local Audit (Python 3 stdlib, read-only)
 
-The command in step 1 needs Python 3.10 or later and installs nothing. It exits `0` when the repo is clean and `1` when there are findings, and `--json` gives CI a machine-readable report. From a local clone:
+Requires Python 3.10 or later, uses only the standard library, makes zero network calls, and never modifies files. From a local clone of this repository:
 
-```bash
-python3 scripts/audit_agent_configs.py .
+```sh
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
-See the [2026-12-25 1,156-repo before-and-after report](reports/2026-12-25/README.md) (including the version-pinning correction) and the [2026-12-06 100-repo static configuration scan report](reports/2026-12-06/README.md) for anonymized aggregate counts, methodology, correction history, and `verify.py`.
+- **Exit codes:** `0` means `PASS` (targets checked with 0 findings and 0 errors) or `NO_TARGETS` (0 supported config files found in that folder). `1` means `FAIL` (findings detected). `2` means `ERROR` (missing or non-directory path, unreadable file, invalid UTF-8, or malformed JSON config).
+- **Required CI checks:** pass `--json` and require `"status": "PASS"`, `"error_count": 0`, and `"target_count" > 0` so an empty or wrong directory cannot silently pass.
+- **Scope:** static check on selected project files only. It does not inspect effective runtime permissions, user-global `.gitignore`, or built container images.
+
+See the [Reports & Corrections Index](reports/README.md) for the [2026-12-25 1,156-repo study](reports/2026-12-25/README.md), the [2026-12-06 100-repo baseline](reports/2026-12-06/README.md), [`corrections.json`](reports/corrections.json), and `verify_corrections.py`.
 
 <details>
 <summary>What the auditor checks (25 built-in rules)</summary>
@@ -175,7 +183,7 @@ See the [2026-12-25 1,156-repo before-and-after report](reports/2026-12-25/READM
 
 </details>
 
-_Last checked: 2026-12-23_
+_Last checked: 2026-12-26_
 
 ## How each tip is written
 

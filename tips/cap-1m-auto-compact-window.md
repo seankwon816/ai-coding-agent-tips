@@ -25,7 +25,8 @@ In shell scripts or CI launches, pass an integer token count like `400000` (or `
 
 ```bash
 CLAUDE_CODE_AUTO_COMPACT_WINDOW=400k CLAUDE_CODE_SUBAGENT_MODEL=sonnet claude
-python3 scripts/audit_agent_configs.py .
+# From a local clone of this repo (or using the pinned audit.py from README):
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source

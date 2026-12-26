@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** MCP Skills Extension beta spec (SEP-2640) and Claude Code MCP docs, 2026-11-25, rechecked 2026-12-14
+**Checked on:** MCP Skills Extension beta spec (SEP-2640) and Claude Code MCP docs, 2026-11-25, rechecked 2026-12-26
 
 ## What goes wrong
 
@@ -42,7 +42,7 @@ Two more gaps affect remote servers:
 - https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx: "Skill files are read via the standard `resources/read` method. No skill-specific read semantics are defined."
 - https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx: "A skill whose `resources` is `\"dynamic\"` cannot be content-bound."
 - https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/beta/skills.mdx: "Hosts **MUST** treat MCP-served skills as a higher-risk surface than remote tool invocation."
-- https://code.claude.com/docs/en/mcp: "With `deny` rules, normal [resource reads](#use-mcp-resources) from the server are still allowed. To stop Claude from reading any server's resources, including allowed skills' supporting files, deny `ReadMcpResourceTool`."
+- https://code.claude.com/docs/en/mcp: "With `deny` rules, normal [resource reads](#use-mcp-resources) from the server are still allowed. To block those on every server, along with the supporting files of skills you allow, deny `ReadMcpResourceTool`."
 - https://code.claude.com/docs/en/mcp: "Normal [resource reads](#use-mcp-resources) from MCP servers are still allowed when skills are turned off."
 - https://code.claude.com/docs/en/mcp: "Anthropic doesn't scan skills from other connectors or servers, including Directory servers added with `claude mcp add`."
 - https://code.claude.com/docs/en/mcp: "When Claude tries to load an MCP skill in auto mode, the classifier replaces most prompts and decides without reading the skill."

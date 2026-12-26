@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0.0",
+  "updated_at": "2026-12-26",
+  "studies": {
+    "2026-12-06": {
+      "report": "reports/2026-12-06/README.md",
+      "aggregates": "reports/2026-12-06/aggregates.json",
+      "corrections_log": "reports/2026-12-06/corrections.md",
+      "sample_size": 100,
+      "frozen_as_scanned": true
+    },
+    "2026-12-25": {
+      "report": "reports/2026-12-25/README.md",
+      "aggregates": "reports/2026-12-25/aggregates.json",
+      "sample_size": 1156,
+      "original_cohort": 100,
+      "new_cohort": 1056,
+      "frozen_as_scanned": true
+    }
+  },
+  "corrections": [
+    {
+      "id": "dec06-median-stars",
+      "date": "2026-12-23",
+      "study": "2026-12-06",
+      "metric": "cohort.stars_median",
+      "initial_value": 109,
+      "corrected_value": 108.0,
+      "derivation": {
+        "stars_50th_repo": 109,
+        "stars_51st_repo": 107
+      },
+      "note": "Exact median of n=100 is the midpoint of the 50th and 51st ranked repositories.",
+      "source": "reports/2026-12-06/corrections.md"
+    },
+    {
+      "id": "dec06-unignored-claude-denominator",
+      "date": "2026-12-23",
+      "study": "2026-12-06",
+      "metric": "UNIGNORED_CLAUDE_LOCAL_SETTINGS",
+      "initial_ratio": "19/41",
+      "corrected_project_ratio": {
+        "flagged": 17,
+        "denominator": 41
+      },
+      "corrected_union_ratio": {
+        "flagged": 19,
+        "denominator": 43
+      },
+      "note": "Two flagged repositories contained only .claude/settings.local.json without .claude/settings.json.",
+      "source": "reports/2026-12-06/corrections.md"
+    },
+    {
+      "id": "dec06-high-severity-clarification",
+      "date": "2026-12-23",
+      "study": "2026-12-06",
+      "metric": "excluding_template_secret_flags.high",
+      "repos_flagged": 24,
+      "flags_total": 31,
+      "overall_repos_flagged_as_scanned": 34,
+      "overall_flags_as_scanned": 55,
+      "note": "Count reflects December 6 static scan after separating 4 template MCP_INLINE_SECRET matches.",
+      "source": "reports/2026-12-06/corrections.md"
+    },
+    {
+      "id": "dec06-mcp-unpinned-npx-undercount",
+      "date": "2026-12-25",
+      "study": "2026-12-06",
+      "metric": "MCP_UNPINNED_NPX",
+      "initial_repos_flagged": 12,
+      "added_floating_tags_such_as_latest": 4,
+      "added_no_y_or_wrapper_launches": 8,
+      "corrected_repos_flagged": 24,
+      "sample_size": 100,
+      "additive_to_34_of_100": false,
+      "note": "Overlaps other flagged rules in the 100-repo cohort; do not add 12 linearly to 34/100. Frozen 2026-12-06/aggregates.json preserves original 12.",
+      "source": "reports/2026-12-06/corrections.md",
+      "followup_report": "reports/2026-12-25/README.md"
+    }
+  ],
+  "open_reconciliation_notes": [
+    {
+      "id": "dec25-flags-table-exclusion-scope",
+      "study": "2026-12-25",
+      "aggregates_field": "flags_dec25",
+      "observed_entries": {
+        "UNIGNORED_CLAUDE_LOCAL_SETTINGS": 57,
+        "CLAUDE_LOCAL_INLINE_SECRET": 1
+      },
+      "status": "pending_raw_scan_verification",
+      "note": "Frozen 2026-12-25/aggregates.json retains these entries in flags_dec25 while Method notes inline secrets and ignore-line reminders were excluded from the before/after comparison. Preserved unmodified until raw scan reconciliation."
+    }
+  ]
+}

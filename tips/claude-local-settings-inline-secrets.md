@@ -26,10 +26,10 @@ curl -H "X-N8N-API-KEY: n8n_api_9f8a72e1d0b44c21" https://n8n.example.internal/a
 curl -H "X-N8N-API-KEY: $N8N_API_KEY" https://n8n.example.internal/api/v1/workflows
 ```
 
-Check your current repo in one command:
+Check your project from a local clone of this repo (or with the pinned `audit.py` in [README](../README.md)):
 
 ```bash
-python3 scripts/audit_agent_configs.py .
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source

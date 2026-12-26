@@ -19,5 +19,42 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run unit and repository integrity tests
         run: python3 -m unittest discover -s tests -v
-      - name: Run config auditor self-check
-        run: python3 scripts/audit_agent_configs.py .
+      - name: Verify empirical report aggregates and corrections (with -O)
+        run: |
+          python3 -O reports/verify_corrections.py
+          python3 reports/2026-12-06/verify.py
+          python3 reports/2026-12-25/verify.py
+      - name: Run auditor synthetic PASS, FAIL, ERROR, and NO_TARGETS smoke checks
+        run: |
+          python3 -c '
+          import json, subprocess, sys, tempfile
+          from pathlib import Path
+
+          script = str(Path("scripts/audit_agent_configs.py").resolve())
+
+          # 1. Repo root has no agent config targets -> NO_TARGETS, rc=0
+          r0 = subprocess.run([sys.executable, "-IS", script, ".", "--json"], capture_output=True, text=True)
+          assert r0.returncode == 0 and json.loads(r0.stdout)["status"] == "NO_TARGETS", r0.stdout + r0.stderr
+
+          with tempfile.TemporaryDirectory() as td:
+              root = Path(td)
+              # 2. Clean fixture -> PASS, target_count > 0, rc=0
+              (root / "clean").mkdir()
+              (root / "clean" / ".mcp.json").write_text(json.dumps({"mcpServers": {"ok": {"command": "npx", "args": ["-y", "pkg@1.2.3"]}}}), encoding="utf-8")
+              r1 = subprocess.run([sys.executable, "-IS", script, str(root / "clean"), "--json"], capture_output=True, text=True)
+              p1 = json.loads(r1.stdout)
+              assert r1.returncode == 0 and p1["status"] == "PASS" and p1["target_count"] == 1, r1.stdout
+
+              # 3. Hazardous fixture -> FAIL, rc=1
+              (root / "bad").mkdir()
+              (root / "bad" / ".mcp.json").write_text(json.dumps({"mcpServers": {"x": {"command": "npx", "args": ["-y", "pkg@latest"]}}}), encoding="utf-8")
+              r2 = subprocess.run([sys.executable, "-IS", script, str(root / "bad"), "--json"], capture_output=True, text=True)
+              assert r2.returncode == 1 and json.loads(r2.stdout)["status"] == "FAIL", r2.stdout
+
+              # 4. Malformed JSON fixture -> ERROR, rc=2
+              (root / "broken").mkdir()
+              (root / "broken" / ".mcp.json").write_text("{broken", encoding="utf-8")
+              r3 = subprocess.run([sys.executable, "-IS", script, str(root / "broken"), "--json"], capture_output=True, text=True)
+              assert r3.returncode == 2 and json.loads(r3.stdout)["status"] == "ERROR", r3.stdout
+          print("[PASS] Synthetic NO_TARGETS/PASS/FAIL/ERROR smoke checks succeeded")
+          '

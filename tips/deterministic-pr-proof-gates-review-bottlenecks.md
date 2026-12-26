@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** Harvard 655-firm telemetry study, NBER w35275, Herbold et al. (arXiv:2610.20394), and ai-fix-verifier benchmarks, 2026-11-19
+**Checked on:** Harvard 655-firm telemetry study, NBER w35275, Herbold et al. (arXiv:2610.20394), ai-fix-verifier benchmarks, and pytest exit-code docs, 2026-11-19, updated 2026-12-26
 
 ## What goes wrong
 
@@ -18,14 +18,30 @@ Require a deterministic pre-review proof gate before assigning human reviewers:
 2. Check the diff to verify no existing test assertions were weakened or deleted and no public functions were silently removed.
 3. Run the full suite on the patched commit and block reviewer assignment until the test flips from fail on base to pass on head.
 
-Minimal local verification command before opening a PR:
+Minimal local verification command before opening a PR (checks specifically for `pytest` exit code `1`, so import errors, usage errors, or `0` collected tests are never mistaken for a failing reproduction):
 
 ```bash
 # Confirm the added test fails on the base branch before running it on your fix branch
-git worktree add --detach /tmp/pr-base origin/main
-cp tests/test_bugfix.py /tmp/pr-base/tests/test_bugfix.py
-(cd /tmp/pr-base && pytest tests/test_bugfix.py) && echo "VACUOUS TEST: passed on base!" && exit 1
-git worktree remove --force /tmp/pr-base
+tmp_base="$(mktemp -d)"
+cleanup() { git worktree remove "$tmp_base" >/dev/null 2>&1 || rm -rf "$tmp_base"; }
+trap cleanup EXIT
+
+git worktree add --detach "$tmp_base" origin/main
+cp tests/test_bugfix.py "$tmp_base/tests/test_bugfix.py"
+
+set +e
+(cd "$tmp_base" && pytest tests/test_bugfix.py)
+base_rc=$?
+set -e
+
+if [ "$base_rc" -eq 0 ]; then
+  echo "VACUOUS TEST: passed on base commit!" >&2
+  exit 1
+elif [ "$base_rc" -ne 1 ]; then
+  echo "INVALID PROOF: pytest exited with $base_rc on base (expected 1 = test failure, not collection/usage error)" >&2
+  exit 1
+fi
+
 pytest tests/test_bugfix.py
 ```
 
@@ -39,6 +55,8 @@ pytest tests/test_bugfix.py
 - https://arxiv.org/abs/2610.20394: "Escaped bugs are the dominant cost driver, and 61% of the agent budget goes to finding bugs. Agent capability matters more than token price, since higher-quality outputs reduce downstream quality assurance costs."
 - https://raw.githubusercontent.com/simplynadaf/ai-fix-verifier/main/README.md: "Deterministic Python decides. No model grades the model"
 - https://raw.githubusercontent.com/simplynadaf/ai-fix-verifier/main/README.md: "checks that no test was weakened, no function was deleted, nothing regressed, and that the fix is backed by a test which fails on the old code and passes on the new."
+- https://docs.pytest.org/en/stable/reference/exit-codes.html: "Tests were collected and run but some of the tests failed"
+- https://docs.pytest.org/en/stable/reference/exit-codes.html: "No tests were collected"
 
 ---
 

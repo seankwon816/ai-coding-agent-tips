@@ -38,7 +38,8 @@ Restrict approved servers in managed settings (`managed-mcp.json` or `allowedMcp
 
 ```bash
 claude --strict-mcp-config --mcp-config ./vetted.json
-python3 scripts/audit_agent_configs.py .
+# From a local clone of this repo (or using the pinned audit.py from README):
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source

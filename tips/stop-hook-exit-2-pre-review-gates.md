@@ -36,7 +36,8 @@ Run local review before opening the PR and scan `.claude/settings*.json` hooks f
 ```
 
 ```bash
-python3 scripts/audit_agent_configs.py .
+# From a local clone of this repo (or using the pinned audit.py from README):
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source

@@ -39,10 +39,10 @@ Enable sandboxing, block unsandboxed retries, require startup failure if sandbox
 }
 ```
 
-Enforce the `sandbox` keys in managed settings so checked-in repository configs cannot loosen them, and scan local `.claude/settings*.json` files for unmirrored `denyRead` paths, unsandboxed escape hatches, or `bypassPermissions` defaults:
+Enforce the `sandbox` keys in managed settings so checked-in repository configs cannot loosen them, and scan your project's `.claude/settings*.json` files (from a local clone of this repo, or with the pinned `audit.py` in [README](../README.md)) for unmirrored `denyRead` paths, unsandboxed escape hatches, or `bypassPermissions` defaults:
 
 ```bash
-python3 scripts/audit_agent_configs.py .
+python3 -IS scripts/audit_agent_configs.py /path/to/your-project
 ```
 
 ## Source
