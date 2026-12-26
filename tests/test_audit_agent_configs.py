@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -590,6 +591,128 @@ class AuditAgentConfigsTest(unittest.TestCase):
             payload = json.loads(proc.stdout)
             self.assertEqual(payload["status"], "NO_TARGETS")
             self.assertTrue(payload["no_targets"])
+            self.assertEqual(payload["error_count"], 0)
+
+    def test_corrupted_mcp_json_returns_error_exit_2_never_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".mcp.json").write_text("{broken json", encoding="utf-8")
+
+            proc_json = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "--json", str(root)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_json.returncode, 2, msg=proc_json.stdout + proc_json.stderr)
+            self.assertNotIn("Traceback", proc_json.stderr)
+            payload = json.loads(proc_json.stdout)
+            self.assertEqual(payload["status"], "ERROR")
+            self.assertEqual(payload["error_count"], 1)
+            self.assertEqual(payload["errors"][0]["file"], ".mcp.json")
+            self.assertEqual(payload["errors"][0]["type"], "JSONDecodeError")
+
+            proc_txt = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), str(root)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc_txt.returncode, 2)
+            self.assertIn("[ERROR]", proc_txt.stderr)
+            self.assertIn(".mcp.json", proc_txt.stderr)
+
+    def test_corrupted_claude_settings_redacts_secrets_and_exits_2(self) -> None:
+        raw_secret = "sk-proj-secretval1234567890abcd"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".claude").mkdir()
+            (root / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+            (root / ".claude" / "settings.local.json").write_text(
+                f'{{"permissions": {{"allow": ["Bash(curl -H Bearer {raw_secret})"]',
+                encoding="utf-8",
+            )
+
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "--json", str(root)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertNotIn(raw_secret, proc.stdout)
+            self.assertNotIn(raw_secret, proc.stderr)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "ERROR")
+            self.assertEqual(payload["error_count"], 1)
+            self.assertEqual(payload["finding_count"], 1)
+            self.assertEqual(payload["findings"][0]["code"], "CLAUDE_LOCAL_INLINE_SECRET")
+            self.assertIn("[REDACTED]", payload["findings"][0]["summary"])
+
+    def test_non_object_json_and_broken_cursor_hooks_return_error_exit_2(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".cursor").mkdir()
+            (root / ".cursor" / "hooks.json").write_text("[]", encoding="utf-8")
+            (root / ".mcp.json").write_text(
+                json.dumps({"mcpServers": {"docs": {"command": "npx", "args": ["-y", "pkg@latest"]}}}),
+                encoding="utf-8",
+            )
+
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "--json", str(root)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "ERROR")
+            self.assertEqual(payload["error_count"], 1)
+            self.assertEqual(payload["errors"][0]["type"], "InvalidConfigStructure")
+            self.assertEqual(payload["errors"][0]["file"], ".cursor/hooks.json")
+            codes = {f["code"] for f in payload["findings"]}
+            self.assertIn("MCP_UNPINNED_NPX", codes)
+
+    def test_invalid_utf8_config_returns_error_exit_2(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / ".mcp.json").write_bytes(b"\xff\xfe\x00\x00invalid-utf8")
+
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT_PATH), "--json", str(root)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(proc.returncode, 2)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "ERROR")
+            self.assertEqual(payload["error_count"], 1)
+            self.assertEqual(payload["errors"][0]["type"], "UnicodeDecodeError")
+
+    def test_unreadable_file_returns_error_exit_2(self) -> None:
+        if hasattr(os, "geteuid") and os.geteuid() == 0:
+            self.skipTest("Permission checks are bypassed when running as root")
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            mcp = root / ".mcp.json"
+            mcp.write_text('{"mcpServers": {}}', encoding="utf-8")
+            os.chmod(mcp, 0o000)
+            try:
+                proc = subprocess.run(
+                    [sys.executable, str(SCRIPT_PATH), "--json", str(root)],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+            finally:
+                os.chmod(mcp, 0o600)
+            self.assertEqual(proc.returncode, 2)
+            payload = json.loads(proc.stdout)
+            self.assertEqual(payload["status"], "ERROR")
+            self.assertEqual(payload["error_count"], 1)
+            self.assertEqual(payload["errors"][0]["file"], ".mcp.json")
 
 
 if __name__ == "__main__":

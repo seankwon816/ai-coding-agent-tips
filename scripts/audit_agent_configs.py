@@ -17,8 +17,12 @@ Checks local project configuration files (read-only) for:
 13. Cursor/Grok Build .cursor/hooks.json gating hooks omitting failClosed: true (default fail-open) and .cursor/mcp.json hazards
 
 Usage:
-  python3 scripts/audit_agent_configs.py [PATH] [--json]
-  curl -fsSL https://raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/main/scripts/audit_agent_configs.py | python3 - .
+  python3 -IS scripts/audit_agent_configs.py [PATH] [--json]
+
+Exit codes:
+  0  PASS (targets checked, 0 findings, 0 errors) or NO_TARGETS (0 supported target files)
+  1  FAIL (one or more findings detected, 0 read/parse errors)
+  2  ERROR (missing/non-directory path, unreadable file, or malformed JSON config)
 """
 from __future__ import annotations
 
@@ -97,11 +101,68 @@ class Finding:
     fix: str
 
 
+@dataclass
+class ScanError:
+    file: str
+    type: str
+    message: str
+
+
 def redact_match(raw: str) -> str:
     cleaned = raw.strip()
     if len(cleaned) <= 8:
         return "[REDACTED]"
     return f"{cleaned[:4]}...{cleaned[-4:]} [REDACTED]"
+
+
+def _read_file_text(rel: str, fp: Path, errors: list[ScanError]) -> str | None:
+    try:
+        raw_bytes = fp.read_bytes()
+    except OSError as exc:
+        detail = exc.strerror or "I/O error"
+        errors.append(
+            ScanError(
+                file=rel,
+                type=type(exc).__name__,
+                message=f"Could not read {rel}: {detail}.",
+            )
+        )
+        return None
+    try:
+        return raw_bytes.decode("utf-8")
+    except UnicodeDecodeError:
+        errors.append(
+            ScanError(
+                file=rel,
+                type="UnicodeDecodeError",
+                message=f"{rel} is not valid UTF-8 and could not be inspected.",
+            )
+        )
+        return None
+
+
+def _parse_json_object(rel: str, raw_text: str, errors: list[ScanError]) -> dict[str, object] | None:
+    try:
+        parsed = json.loads(raw_text)
+    except json.JSONDecodeError as exc:
+        errors.append(
+            ScanError(
+                file=rel,
+                type="JSONDecodeError",
+                message=f"Invalid JSON in {rel} (line {exc.lineno}, column {exc.colno}: {exc.msg}).",
+            )
+        )
+        return None
+    if not isinstance(parsed, dict):
+        errors.append(
+            ScanError(
+                file=rel,
+                type="InvalidConfigStructure",
+                message=f"{rel} must contain a top-level JSON object (got {type(parsed).__name__}).",
+            )
+        )
+        return None
+    return parsed
 
 
 def _collect_strings(obj: object) -> Iterable[str]:
@@ -115,10 +176,20 @@ def _collect_strings(obj: object) -> Iterable[str]:
             yield from _collect_strings(val)
 
 
-def _ignore_covers_claude(ignore_path: Path) -> bool:
+def _ignore_covers_claude(
+    ignore_path: Path,
+    rel: str | None = None,
+    errors: list[ScanError] | None = None,
+) -> bool:
     if not ignore_path.is_file():
         return False
-    for raw in ignore_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+    if errors is not None:
+        text = _read_file_text(rel or ignore_path.name, ignore_path, errors)
+        if text is None:
+            return False
+    else:
+        text = ignore_path.read_text(encoding="utf-8", errors="ignore")
+    for raw in text.splitlines():
         line = raw.split("#", 1)[0].strip().lstrip("/")
         if not line or line.startswith("!"):
             continue
@@ -557,13 +628,22 @@ def _check_claude_env_deny_rules(
     settings_rel_paths: list[str],
     all_read_deny_patterns: list[str],
     findings: list[Finding],
+    errors: list[ScanError],
 ) -> None:
     if not settings_rel_paths:
         return
     env_files: list[str] = []
     try:
         entries = sorted(root.iterdir(), key=lambda p: p.name)
-    except OSError:
+    except OSError as exc:
+        detail = exc.strerror or "I/O error"
+        errors.append(
+            ScanError(
+                file=".",
+                type=type(exc).__name__,
+                message=f"Could not list directory entries: {detail}.",
+            )
+        )
         return
     for entry in entries:
         if not entry.is_file():
@@ -596,7 +676,7 @@ def _check_claude_env_deny_rules(
     )
 
 
-def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
+def _check_claude_settings(root: Path, findings: list[Finding], errors: list[ScanError]) -> None:
     found_settings: list[str] = []
     all_read_deny_patterns: list[str] = []
     for rel in (".claude/settings.local.json", ".claude/settings.json"):
@@ -604,17 +684,18 @@ def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
         if not cfg_path.is_file():
             continue
         found_settings.append(rel)
-        raw_text = cfg_path.read_text(encoding="utf-8", errors="ignore")
-        parsed: object = None
+        raw_text = _read_file_text(rel, cfg_path, errors)
+        if raw_text is None:
+            continue
+        parsed = _parse_json_object(rel, raw_text, errors)
         strings_to_scan: list[str]
-        try:
-            parsed = json.loads(raw_text)
-            perms = parsed.get("permissions") if isinstance(parsed, dict) else None
+        if parsed is not None:
+            perms = parsed.get("permissions")
             if isinstance(perms, dict) and "allow" in perms:
                 strings_to_scan = list(_collect_strings(perms.get("allow")))
             else:
                 strings_to_scan = list(_collect_strings(parsed))
-        except Exception:
+        else:
             strings_to_scan = raw_text.splitlines()
 
         if isinstance(parsed, dict):
@@ -678,7 +759,7 @@ def _check_claude_settings(root: Path, findings: list[Finding]) -> None:
                 )
             )
 
-    _check_claude_env_deny_rules(root, found_settings, all_read_deny_patterns, findings)
+    _check_claude_env_deny_rules(root, found_settings, all_read_deny_patterns, findings, errors)
 
 
 def _claude_dir_state(root: Path) -> tuple[bool, bool]:
@@ -733,11 +814,11 @@ def _analyze_dockerfile_copy_dot(df_text: str) -> tuple[bool, bool, bool]:
     return has_copy_dot, in_final_stage, is_multistage
 
 
-def _check_ignore_files(root: Path, findings: list[Finding]) -> None:
+def _check_ignore_files(root: Path, findings: list[Finding], errors: list[ScanError]) -> None:
     has_claude_content, has_local_settings = _claude_dir_state(root)
 
-    if has_claude_content and not _ignore_covers_claude(root / ".gitignore"):
-        repo_local_exclude_ok = _ignore_covers_claude(root / ".git" / "info" / "exclude")
+    if has_claude_content and not _ignore_covers_claude(root / ".gitignore", ".gitignore", errors):
+        repo_local_exclude_ok = _ignore_covers_claude(root / ".git" / "info" / "exclude", ".git/info/exclude", errors)
         if has_local_settings and not repo_local_exclude_ok:
             findings.append(
                 Finding(
@@ -784,16 +865,18 @@ def _check_ignore_files(root: Path, findings: list[Finding]) -> None:
     if not has_claude_content:
         return
 
-    dockerignore_ok = _ignore_covers_claude(root / ".dockerignore")
+    dockerignore_ok = _ignore_covers_claude(root / ".dockerignore", ".dockerignore", errors)
     if dockerignore_ok:
         return
 
     for df in sorted(_iter_dockerfiles(root)):
-        df_text = df.read_text(encoding="utf-8", errors="ignore")
+        rel_df = str(df.relative_to(root))
+        df_text = _read_file_text(rel_df, df, errors)
+        if df_text is None:
+            continue
         has_copy_dot, in_final_stage, is_multistage = _analyze_dockerfile_copy_dot(df_text)
         if not has_copy_dot:
             continue
-        rel_df = str(df.relative_to(root))
         if in_final_stage:
             severity = "HIGH" if has_local_settings else "MEDIUM"
             present_desc = ".claude/settings.local.json" if has_local_settings else ".claude/ files"
@@ -863,8 +946,10 @@ def _npx_package(cfg: dict[str, object]) -> str | None:
     return None
 
 
-def _check_mcp_file(rel: str, fp: Path, findings: list[Finding]) -> None:
-    txt = fp.read_text(encoding="utf-8", errors="ignore")
+def _check_mcp_file(rel: str, fp: Path, findings: list[Finding], errors: list[ScanError]) -> None:
+    txt = _read_file_text(rel, fp, errors)
+    if txt is None:
+        return
     if "0.0.0.0" in txt:
         findings.append(
             Finding(
@@ -876,11 +961,10 @@ def _check_mcp_file(rel: str, fp: Path, findings: list[Finding]) -> None:
             )
         )
 
-    parsed: object = None
-    try:
-        parsed = json.loads(txt)
+    parsed = _parse_json_object(rel, txt, errors)
+    if parsed is not None:
         strings_to_scan = list(_collect_strings(parsed))
-    except Exception:
+    else:
         strings_to_scan = txt.splitlines()
 
     hit_labels: list[str] = []
@@ -939,12 +1023,12 @@ def _check_mcp_file(rel: str, fp: Path, findings: list[Finding]) -> None:
         )
 
 
-def _check_prompt_and_mcp_files(root: Path, findings: list[Finding]) -> None:
+def _check_prompt_and_mcp_files(root: Path, findings: list[Finding], errors: list[ScanError]) -> None:
     local_md = root / "CLAUDE.local.md"
     agents_md = root / "AGENTS.md"
     if local_md.is_file() and agents_md.is_file():
-        local_txt = local_md.read_text(encoding="utf-8", errors="ignore")
-        if "@AGENTS.md" not in local_txt:
+        local_txt = _read_file_text("CLAUDE.local.md", local_md, errors)
+        if local_txt is not None and "@AGENTS.md" not in local_txt:
             findings.append(
                 Finding(
                     code="CLAUDE_LOCAL_SHADOWS_AGENTS_MD",
@@ -959,7 +1043,9 @@ def _check_prompt_and_mcp_files(root: Path, findings: list[Finding]) -> None:
         fp = root / rel
         if not fp.is_file():
             continue
-        txt = fp.read_text(encoding="utf-8", errors="ignore")
+        txt = _read_file_text(rel, fp, errors)
+        if txt is None:
+            continue
         m = OWNERSHIP_RE.search(txt)
         if m:
             findings.append(
@@ -975,22 +1061,31 @@ def _check_prompt_and_mcp_files(root: Path, findings: list[Finding]) -> None:
     for rel in (".mcp.json", "mcp.json", ".cursor/mcp.json"):
         fp = root / rel
         if fp.is_file():
-            _check_mcp_file(rel, fp, findings)
+            _check_mcp_file(rel, fp, findings, errors)
 
 
-def _check_cursor_hooks(root: Path, findings: list[Finding]) -> None:
+def _check_cursor_hooks(root: Path, findings: list[Finding], errors: list[ScanError]) -> None:
     rel = ".cursor/hooks.json"
     fp = root / rel
     if not fp.is_file():
         return
-    try:
-        parsed = json.loads(fp.read_text(encoding="utf-8", errors="ignore"))
-    except Exception:
+    raw_text = _read_file_text(rel, fp, errors)
+    if raw_text is None:
         return
-    if not isinstance(parsed, dict):
+    parsed = _parse_json_object(rel, raw_text, errors)
+    if parsed is None:
         return
     hooks = parsed.get("hooks")
+    if hooks is None:
+        return
     if not isinstance(hooks, dict):
+        errors.append(
+            ScanError(
+                file=rel,
+                type="InvalidConfigStructure",
+                message=f"{rel} field 'hooks' must be a JSON object (got {type(hooks).__name__}).",
+            )
+        )
         return
     for event in CURSOR_BLOCKING_HOOK_EVENTS:
         entries = hooks.get(event)
@@ -1042,13 +1137,16 @@ def audit_directory(target: Path | str) -> dict[str, object]:
     root = raw_path.resolve()
     targets_scanned = _collect_target_files(root)
     findings: list[Finding] = []
-    _check_claude_settings(root, findings)
-    _check_cursor_hooks(root, findings)
-    _check_ignore_files(root, findings)
-    _check_prompt_and_mcp_files(root, findings)
+    errors: list[ScanError] = []
+    _check_claude_settings(root, findings, errors)
+    _check_cursor_hooks(root, findings, errors)
+    _check_ignore_files(root, findings, errors)
+    _check_prompt_and_mcp_files(root, findings, errors)
 
-    no_targets = len(targets_scanned) == 0 and len(findings) == 0
-    if findings:
+    no_targets = len(targets_scanned) == 0 and len(findings) == 0 and len(errors) == 0
+    if errors:
+        status = "ERROR"
+    elif findings:
         status = "FAIL"
     elif no_targets:
         status = "NO_TARGETS"
@@ -1061,6 +1159,8 @@ def audit_directory(target: Path | str) -> dict[str, object]:
         "no_targets": no_targets,
         "target_count": len(targets_scanned),
         "targets_scanned": targets_scanned,
+        "error_count": len(errors),
+        "errors": [asdict(e) for e in errors],
         "finding_count": len(findings),
         "findings": [asdict(f) for f in findings],
     }
@@ -1075,6 +1175,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         result = audit_directory(args.path)
     except Exception as exc:
+        err_entry = {
+            "file": ".",
+            "type": type(exc).__name__,
+            "message": str(exc),
+        }
         err_payload = {
             "target": str(Path(args.path).expanduser()),
             "status": "ERROR",
@@ -1085,6 +1190,8 @@ def main(argv: list[str] | None = None) -> int:
             "no_targets": False,
             "target_count": 0,
             "targets_scanned": [],
+            "error_count": 1,
+            "errors": [err_entry],
             "finding_count": 0,
             "findings": [],
         }
@@ -1096,6 +1203,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    elif result["status"] == "ERROR":
+        print(
+            f"[ERROR] Audited {result['target']} ({result['error_count']} read/parse error(s), "
+            f"{result['finding_count']} finding(s))",
+            file=sys.stderr,
+        )
+        for err in result["errors"]:  # type: ignore[index]
+            print(f"  - [ERROR] {err['type']} ({err['file']}): {err['message']}", file=sys.stderr)
+        for f in result["findings"]:  # type: ignore[index]
+            print(f"  - [{f['severity']}] {f['code']} ({f['file']}): {f['summary']}")
+            print(f"    Fix: {f['fix']}")
     elif result["status"] == "NO_TARGETS":
         print(f"[NO_TARGETS] Audited {result['target']} (0 agent config target files found; 0 finding(s))")
     else:
@@ -1103,6 +1221,9 @@ def main(argv: list[str] | None = None) -> int:
         for f in result["findings"]:  # type: ignore[index]
             print(f"  - [{f['severity']}] {f['code']} ({f['file']}): {f['summary']}")
             print(f"    Fix: {f['fix']}")
+
+    if result["status"] == "ERROR":
+        return 2
     return 1 if result["finding_count"] else 0
 
 
