@@ -76,6 +76,58 @@ See the [Reports & Corrections Index](reports/README.md) for the [2026-12-25 1,1
 
 - **[rules/AGENTS.minimal-diffs.md](rules/AGENTS.minimal-diffs.md)**: Ready-to-paste `AGENTS.md` / `CLAUDE.md` rules for surgical diffs, two-phase commits, `$ENV_VAR` command safety, and ignore hygiene.
 
+## Start With 5 High-Impact Config Fixes
+
+Most config audit findings trace back to one of these five issues:
+
+| Symptom | Auditor Rule(s) | Documented Fix |
+| --- | --- | --- |
+| Inline API keys saved into `.claude/settings.local.json` or missing from `.gitignore` | `CLAUDE_LOCAL_INLINE_SECRET`, `UNIGNORED_CLAUDE_LOCAL_SETTINGS` | [Inline API keys written by "Yes, and don't ask again"](tips/claude-local-settings-inline-secrets.md) |
+| Blanket `Bash(*)` / `WebFetch(*)` allow rules or `bypassPermissions` defaults | `PERMISSIONS_BROAD_ALLOW_WILDCARD`, `PERMISSIONS_BYPASS_DEFAULT` | [Enforce hard tool and approval gates instead of relying on prompt-injection filters](tips/gate-agent-actions-against-data-only-injection.md) |
+| Unpinned `npx` MCP servers or `enableAllProjectMcpServers: true` | `MCP_UNPINNED_NPX`, `MCP_AUTO_APPROVE_ALL_PROJECT_SERVERS` | [Lock down MCP servers with headersHelper, allowlists, and strict-mcp-config](tips/mcp-lockdown-headershelper-and-strict-config.md) |
+| Cursor / Grok Build gating hooks silently failing open on crash or timeout | `CURSOR_HOOK_FAIL_OPEN` | [Set failClosed: true on Cursor and Grok Build gating hooks](tips/cursor-hooks-fail-closed-lockdown.md) |
+| `sandbox.filesystem.denyRead` bypassed by built-in `Read` or unsandboxed retries | `SANDBOX_DENYREAD_UNMIRRORED`, `SANDBOX_UNSANDBOXED_FALLBACK` | [Mirror sandbox denyRead rules in permissions.deny and disable unsandboxed retries](tips/sandbox-denyread-and-escape-hatch-lockdown.md) |
+
+**Quick filter by tool:**
+- **Claude Code** (core focus): [Security & Sandboxing](#security--sandboxing) · [Cost, Context & Token Control](#cost-context--token-control) · [Workflow, Git & Prompt Hygiene](#workflow-git--prompt-hygiene)
+- **MCP servers**: [MCP Servers & Tool Interfaces](#mcp-servers--tool-interfaces)
+- **Cursor / Grok Build**: [Fail-closed gating hooks](tips/cursor-hooks-fail-closed-lockdown.md) · [MCP config lockdown](tips/mcp-lockdown-headershelper-and-strict-config.md)
+- **Codex CLI**: [Sandbox & network proxy traps](tips/codex-and-claude-code-sandbox-bypass-traps.md) · [JSONL transcript grep after compaction](tips/grep-session-jsonl-after-compaction.md) · [Shared quota fast profile](tips/split-chatgpt-codex-shared-quota-fast-profile.md)
+- **Adjacent general AI guides (9 of 56 fixes):** [Dotmail isolation](tips/chatgpt-dots-dotmail-draft-only-isolation.md), [Email OAuth audit](tips/audit-ai-email-connectors-against-indirect-prompt-injection.md), [Apple MLX 4-bit](tips/apple-mlx-4bit-local-ai-16gb-mac.md), [A2UI catalogs](tips/a2ui-declarative-json-trusted-catalog.md), [Clean Markdown](tips/convert-raw-html-and-pdfs-to-clean-markdown.md), [Goal + Check + Stop](tips/3-line-goal-check-stop-prompt.md), [Three context blocks](tips/pack-three-context-blocks-instead-of-polishing-prompts.md), [Agent vs workflow](tips/real-ai-agent-vs-workflow-three-check-test.md), [Three-layer memory](tips/separate-ai-project-memory-three-layer-setup.md)
+
+<details>
+<summary>Auditor rule-to-fix index (all 25 rule codes)</summary>
+
+| Rule Code | Backing Fix / Reference |
+| --- | --- |
+| `CLAUDE_ENV_READ_NOT_DENIED` | [Lock Claude Code permissions with deny rules](tips/lock-claude-code-permissions-deny-rules.md) |
+| `CLAUDE_LOCAL_INLINE_SECRET` | [Inline API keys written by "Yes, and don't ask again"](tips/claude-local-settings-inline-secrets.md) |
+| `CLAUDE_LOCAL_SHADOWS_AGENTS_MD` | [AGENTS.md ignored when CLAUDE.local.md exists](tips/agents-md-ignored-with-claude-local-md.md) |
+| `CLAUDE_MISPLACED_WORKTREE_KEY` | [Nest worktree.bgIsolation inside the worktree object](tips/nest-worktree-bg-isolation-settings.md) |
+| `CLAUDE_SETTINGS_ENV_API_KEY` | [Scope ANTHROPIC_API_KEY inline for monthly credits](tips/scope-anthropic-api-key-inline-for-monthly-credits.md) |
+| `CURSOR_HOOK_FAIL_OPEN` | [Set failClosed: true on Cursor and Grok Build gating hooks](tips/cursor-hooks-fail-closed-lockdown.md) |
+| `DOCKER_COPY_EXPOSES_CLAUDE_SETTINGS` | [Inline API keys written by "Yes, and don't ask again"](tips/claude-local-settings-inline-secrets.md) |
+| `HOOK_EXIT1_NONBLOCKING` | [Block unfinished agent edits with Stop hook exit code 2](tips/stop-hook-exit-2-pre-review-gates.md) |
+| `INVALID_AUTO_COMPACT_WINDOW` | [Cap 1M auto-compaction earlier](tips/cap-1m-auto-compact-window.md) |
+| `INVALID_PROMPT_CACHE_TTL` | [Pin Claude Code promptCacheTtl to 1h](tips/pin-claude-code-prompt-cache-ttl-for-usage-credits.md) |
+| `MCP_AUTO_APPROVE_ALL_PROJECT_SERVERS` | [Audit MCP tools/list and avoid enableAllProjectMcpServers](tips/audit-mcp-tools-list-credential-exposure.md) |
+| `MCP_INLINE_SECRET` | [Lock down MCP servers with headersHelper and strict-mcp-config](tips/mcp-lockdown-headershelper-and-strict-config.md) |
+| `MCP_SKILLS_BROAD_ALLOW` | [Gate both MCP skill loads and ReadMcpResourceTool](tips/gate-mcp-skills-and-resources-read.md) |
+| `MCP_SKILLS_DENY_WITHOUT_RESOURCE_DENY` | [Gate both MCP skill loads and ReadMcpResourceTool](tips/gate-mcp-skills-and-resources-read.md) |
+| `MCP_UNPINNED_NPX` | [Lock down MCP servers with headersHelper and strict-mcp-config](tips/mcp-lockdown-headershelper-and-strict-config.md) |
+| `MCP_WILDCARD_BIND` | [Bind local HTTP servers to 127.0.0.1](tips/mcp-http-bind-localhost.md) |
+| `OWNERSHIP_PROMPT_BLOAT` | [Prompts claiming codebase ownership cause unrequested refactors](tips/codebase-ownership-causes-unrequested-refactors.md) |
+| `PERMISSIONS_BROAD_ALLOW_WILDCARD` | [Enforce hard tool and approval gates](tips/gate-agent-actions-against-data-only-injection.md) |
+| `PERMISSIONS_BYPASS_DEFAULT` | [Enforce hard tool and approval gates](tips/gate-agent-actions-against-data-only-injection.md) |
+| `PRETOOLUSE_MISSING_ONFAILURE_BLOCK` | [Block unfinished agent edits with Stop hook exit code 2](tips/stop-hook-exit-2-pre-review-gates.md) |
+| `PROMPT_CACHING_DISABLED` | [Pin Claude Code promptCacheTtl to 1h](tips/pin-claude-code-prompt-cache-ttl-for-usage-credits.md) |
+| `SANDBOX_DENYREAD_UNMIRRORED` | [Mirror sandbox denyRead rules in permissions.deny](tips/sandbox-denyread-and-escape-hatch-lockdown.md) |
+| `SANDBOX_EXCLUDED_COMMANDS` | [Codex and Claude Code sandbox bypass traps](tips/codex-and-claude-code-sandbox-bypass-traps.md) |
+| `SANDBOX_UNSANDBOXED_FALLBACK` | [Mirror sandbox denyRead rules in permissions.deny](tips/sandbox-denyread-and-escape-hatch-lockdown.md) |
+| `UNIGNORED_CLAUDE_LOCAL_SETTINGS` | [Inline API keys written by "Yes, and don't ask again"](tips/claude-local-settings-inline-secrets.md) |
+
+</details>
+
 ## Browse by Topic
 
 | Category | Fixes | Focus |

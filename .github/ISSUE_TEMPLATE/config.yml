@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a sensitive security issue privately
+    url: https://github.com/seankwon816/ai-coding-agent-tips/security/advisories/new
+    about: Use private Security Advisories for exposed credentials or security vulnerabilities.
+  - name: Browse empirical reports and corrections
+    url: https://github.com/seankwon816/ai-coding-agent-tips/blob/main/reports/README.md
+    about: View verified scan aggregates, correction logs, and verify_corrections.py.
+  - name: Ask a question in Discussions
+    url: https://github.com/seankwon816/ai-coding-agent-tips/discussions
+    about: Open-ended questions, workflows, or tool edge cases.

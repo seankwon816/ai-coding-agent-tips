@@ -163,6 +163,11 @@ class RepoIntegrityTest(unittest.TestCase):
             len(unique_rules),
             f"README rule count ({m_rules.group(1)}) != auditor rules ({len(unique_rules)}): {unique_rules}",
         )
+        m_index = re.search(r"(?ms)<summary>Auditor rule-to-fix index \(all (\d+) rule codes\)</summary>(.*?)</details>", readme)
+        self.assertIsNotNone(m_index, "README.md must include an Auditor rule-to-fix index")
+        self.assertEqual(int(m_index.group(1)), len(unique_rules))
+        indexed_codes = set(re.findall(r"`([A-Z][A-Z0-9_]+)`", m_index.group(2)))
+        self.assertEqual(indexed_codes, set(unique_rules), "README rule-to-fix index must cover all auditor rule codes")
 
     def test_readme_tables_have_no_stray_blank_lines(self) -> None:
         lines = README_PATH.read_text(encoding="utf-8").splitlines()
@@ -185,10 +190,13 @@ class RepoIntegrityTest(unittest.TestCase):
     def test_community_health_files_exist(self) -> None:
         required = [
             REPO_ROOT / "LICENSE",
+            REPO_ROOT / "CITATION.cff",
             REPO_ROOT / "CONTRIBUTING.md",
             REPO_ROOT / "CODE_OF_CONDUCT.md",
             REPO_ROOT / "SECURITY.md",
             REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md",
+            REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "report-or-rule-correction.yml",
+            REPO_ROOT / ".github" / "ISSUE_TEMPLATE" / "config.yml",
         ]
         for p in required:
             self.assertTrue(p.is_file() and p.stat().st_size > 20, f"Missing community file: {p.relative_to(REPO_ROOT)}")
@@ -196,10 +204,12 @@ class RepoIntegrityTest(unittest.TestCase):
     def test_no_em_or_en_dashes_or_product_mentions(self) -> None:
         paths = [
             README_PATH,
+            REPO_ROOT / "CITATION.cff",
             REPO_ROOT / "CONTRIBUTING.md",
             REPO_ROOT / "CODE_OF_CONDUCT.md",
             REPO_ROOT / "SECURITY.md",
             REPO_ROOT / ".github" / "PULL_REQUEST_TEMPLATE.md",
+            *sorted((REPO_ROOT / ".github" / "ISSUE_TEMPLATE").glob("*.yml")),
             *sorted((REPO_ROOT / "rules").glob("*.md")),
             *sorted((REPO_ROOT / "scripts").glob("*.py")),
             *sorted(TIPS_DIR.glob("*.md")),

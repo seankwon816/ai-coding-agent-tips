@@ -1,0 +1,32 @@
+name: Report or auditor rule correction
+description: Flag a count, denominator, caveat, or false positive/negative in reports/ or scripts/audit_agent_configs.py (non-sensitive only)
+labels: ["correction"]
+body:
+  - type: markdown
+    attributes:
+      value: "Never paste real API keys, tokens, or private .env files here. For sensitive security issues, use GitHub Security Advisories instead."
+  - type: dropdown
+    id: target
+    attributes:
+      label: What needs correction
+      options:
+        - Empirical report (reports/2026-12-06 or reports/2026-12-25)
+        - Auditor script rule or exit code (scripts/audit_agent_configs.py)
+        - Verification script or aggregates JSON
+        - README or documentation
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Rule code, file path, or metric
+      placeholder: "e.g. MCP_UNPINNED_NPX, reports/2026-12-25/aggregates.json, line 42"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: What is wrong and how to reproduce or verify it
+      description: Include a minimal redacted config fixture or arithmetic check.
+    validations:
+      required: true

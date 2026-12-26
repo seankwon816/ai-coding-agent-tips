@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: "AI Coding Agent Tips & Config Auditor"
+message: "If you cite the repository or auditor script, use this metadata. To cite an empirical scan, include its specific study date and folder path (reports/2026-12-06 or reports/2026-12-25) along with reports/corrections.json."
+type: software
+authors:
+  - family-names: Kwon
+    given-names: Sean
+repository-code: "https://github.com/seankwon816/ai-coding-agent-tips"
+url: "https://github.com/seankwon816/ai-coding-agent-tips/blob/main/reports/README.md"
+license: MIT
+date-released: "2026-12-26"
+keywords:
+  - ai-coding-agents
+  - claude-code
+  - mcp-security
+  - static-analysis
+  - security-audit
+  - agents-md
