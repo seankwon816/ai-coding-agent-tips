@@ -2,7 +2,7 @@
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
-**Checked on:** OpenAI Official Reasoning Best Practices and Anthropic Official Claude Prompting Best Practices, 2026-12-03
+**Checked on:** OpenAI Official Reasoning Guide and Anthropic Official Claude Prompting Best Practices, 2026-12-03, rechecked 2026-12-29
 
 ## What goes wrong
 
@@ -10,7 +10,7 @@ Many users still paste 2024 prompt rituals into modern reasoning models like Ope
 
 Both official frontier lab guides warn against this pattern:
 
-- OpenAI's Reasoning Best Practices states that instructing reasoning models to "think step by step" may not improve performance and can hinder it, because these models already perform reasoning internally.
+- OpenAI's Reasoning Guide notes that reasoning models use internal reasoning tokens before producing a response, and advises giving the model a clear goal, constraints, and the output format you need while letting it choose the intermediate steps. It also recommends telling the model when to ask a clarifying question on ambiguous tasks and defining what counts as done and how to verify the result.
 - Anthropic's Claude Prompting Best Practices advises using general instructions over prescriptive step-by-step plans, noting that Claude's native reasoning frequently exceeds what a human prescribes.
 - Stuffing prompts with long negative rule lists ("NEVER do X") gives the model less useful guidance than explaining why a constraint matters and stating concrete success criteria.
 
@@ -31,9 +31,10 @@ STOP:  Pause and ask me if any copy is missing
 
 ## Source
 
-- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "Some prompt engineering techniques, like instructing the model to \"think step by step,\" may not enhance performance (and can sometimes hinder it)."
-- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "The models excel at understanding and responding to brief, clear instructions."
-- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "Since these models perform reasoning internally, prompting them to \"think step by step\" or \"explain your reasoning\" is unnecessary."
+- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "Reasoning models use internal reasoning tokens before producing a response."
+- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "Give the model a clear goal, constraints, and the output format you need. Let it choose the intermediate steps."
+- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "For ambiguous tasks, tell the model when to ask a clarifying question."
+- https://developers.openai.com/api/docs/guides/reasoning-best-practices: "For agents and research tasks, define what counts as done and how to verify the result."
 - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices: "Prefer general instructions over prescriptive steps. A prompt such as \"think thoroughly\" often produces better reasoning than a hand-written step-by-step plan. Claude's reasoning frequently exceeds what a human would prescribe."
 - https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices: "Provide clear success criteria: Define what constitutes a successful answer to your research question."
 
