@@ -86,12 +86,12 @@ class RepoIntegrityTest(unittest.TestCase):
         # Enforce safe pinned download: never pipe curl into python3 or point raw download at /main/
         self.assertIsNone(REMOTE_PIPE_EXEC_RE.search(readme), "README.md must not pipe remote downloads directly into python/shell")
         self.assertNotIn(
-            "raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/main/scripts/audit_agent_configs.py",
+            "raw.githubusercontent.com/sjksystems/ai-coding-agent-tips/main/scripts/audit_agent_configs.py",
             readme,
             "README.md must pin a 40-char commit SHA instead of /main/ for raw auditor downloads",
         )
         m_pin = re.search(
-            r"raw\.githubusercontent\.com/seankwon816/ai-coding-agent-tips/([0-9a-f]{40})/scripts/audit_agent_configs\.py",
+            r"raw\.githubusercontent\.com/sjksystems/ai-coding-agent-tips/([0-9a-f]{40})/scripts/audit_agent_configs\.py",
             block,
         )
         self.assertIsNotNone(m_pin, "README.md must include a 40-char pinned commit SHA raw download URL")

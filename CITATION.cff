@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Kwon
     given-names: Sean
-repository-code: "https://github.com/seankwon816/ai-coding-agent-tips"
-url: "https://github.com/seankwon816/ai-coding-agent-tips/blob/main/reports/README.md"
+repository-code: "https://github.com/sjksystems/ai-coding-agent-tips"
+url: "https://github.com/sjksystems/ai-coding-agent-tips/blob/main/reports/README.md"
 license: MIT
 date-released: "2026-12-26"
 keywords:

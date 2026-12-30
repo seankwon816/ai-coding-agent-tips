@@ -4,7 +4,7 @@
 
 **Zero-dependency local security auditor, drop-in `AGENTS.md` / `CLAUDE.md` rules, and doc-verified fixes for Claude Code, OpenAI Codex CLI, Cursor, and MCP servers.**
 
-[![CI](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/seankwon816/ai-coding-agent-tips/actions/workflows/ci.yml)
+[![CI](https://github.com/sjksystems/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/sjksystems/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3 stdlib](https://img.shields.io/badge/Python-3.10%2B%20stdlib%20only-3776AB.svg)](scripts/audit_agent_configs.py)
 [![Verified Fixes](https://img.shields.io/badge/Verified_Fixes-56-059669.svg)](#verified-field-fixes-56)
@@ -19,11 +19,11 @@
 
 **1. Read the verified studies and corrections.** In our [1,156-repo before-and-after scan](reports/2026-12-25/README.md), 197 of 635 repos with MCP configs launched `npx` without an exact version, and active flagged repos showed 2/190 (1.1%) vs 2/178 (1.1%) cleanup. See the [100-repo baseline correction log](reports/2026-12-06/corrections.md) (`12/100` corrected to `24/100`) and the full [reports index](reports/README.md).
 
-**2. Check a repo locally without piping remote code.** Inspect the [pinned script snapshot](https://github.com/seankwon816/ai-coding-agent-tips/blob/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py), download it to a local file, and run it read-only against your project folder:
+**2. Check a repo locally without piping remote code.** Inspect the [pinned script snapshot](https://github.com/sjksystems/ai-coding-agent-tips/blob/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py), download it to a local file, and run it read-only against your project folder:
 
 ```sh
 curl -fsSL -o audit.py \
-  https://raw.githubusercontent.com/seankwon816/ai-coding-agent-tips/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py
+  https://raw.githubusercontent.com/sjksystems/ai-coding-agent-tips/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py
 python3 -IS audit.py /path/to/your-project
 ```
 
@@ -240,7 +240,7 @@ _Last checked: 2026-12-26_
 ## How each tip is written
 
 - One concrete problem, one copy-pasteable fix, and a quote with a link to the official doc or study it comes from.
-- Quotes are compared word for word with the live source page before a tip is published or updated. If a source page changes, please [report it](https://github.com/seankwon816/ai-coding-agent-tips/issues/new?template=tip-is-wrong.yml).
+- Quotes are compared word for word with the live source page before a tip is published or updated. If a source page changes, please [report it](https://github.com/sjksystems/ai-coding-agent-tips/issues/new?template=tip-is-wrong.yml).
 - Every commit runs tests for links, counts, table formatting, and the auditor ([contributing guide](CONTRIBUTING.md)).
 
 ## Running tests
@@ -251,7 +251,7 @@ python3 -m unittest discover -s tests -v
 
 ## Community
 
-Questions, edge cases, or new tip ideas: open a [GitHub Discussion](https://github.com/seankwon816/ai-coding-agent-tips/discussions), file an [Issue](https://github.com/seankwon816/ai-coding-agent-tips/issues), or join the [Discord community](https://discord.gg/v5KFPkn4ux).
+Questions, edge cases, or new tip ideas: open a [GitHub Discussion](https://github.com/sjksystems/ai-coding-agent-tips/discussions), file an [Issue](https://github.com/sjksystems/ai-coding-agent-tips/issues), or join the [Discord community](https://discord.gg/v5KFPkn4ux).
 
 ## License
 
