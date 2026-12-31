@@ -251,7 +251,7 @@ python3 -m unittest discover -s tests -v
 
 ## Community
 
-Questions, edge cases, or new tip ideas: open a [GitHub Discussion](https://github.com/sjksystems/ai-coding-agent-tips/discussions), file an [Issue](https://github.com/sjksystems/ai-coding-agent-tips/issues), or join the [Discord community](https://discord.gg/v5KFPkn4ux).
+Questions, edge cases, or new tip ideas: open a [GitHub Discussion](https://github.com/sjksystems/ai-coding-agent-tips/discussions) or file an [Issue](https://github.com/sjksystems/ai-coding-agent-tips/issues).
 
 ## License
 
