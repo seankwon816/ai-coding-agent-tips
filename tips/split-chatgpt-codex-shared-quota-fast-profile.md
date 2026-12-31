@@ -1,5 +1,5 @@
 
-# Stretch shared ChatGPT and Codex limits up to 20x with a 2-line fast profile
+# Check shared ChatGPT and Codex usage before choosing a profile
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
@@ -15,7 +15,7 @@ In Codex Release v0.177.3, the bundled default model is `GPT-6.3 Astra`. Accordi
 | --- | --- | --- |
 | GPT-6.2 Astra | 6 to 50 messages | Very high burn |
 | GPT-6.3 Astra (default) | 18 to 150 messages | High burn |
-| GPT-6 Luna (`codex -p fast`) | 350 to 3,000 messages | Up to ~20x lighter |
+| GPT-6 Luna (`codex -p fast`) | 350 to 3,000 messages | Lower burn per 5-hour window |
 | ChatGPT Instant chat | Does not draw on your allowance | 0 allowance draw |
 
 Leaving the default heavy reasoning model active for routine lint fixes, renames, and test checks drains the shared 5-hour bucket before architecture or debugging work begins.

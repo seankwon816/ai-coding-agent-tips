@@ -1,4 +1,4 @@
-# Cut MCP tool overhead by 85% with three setup rules
+# Use tool search to load MCP tools on demand
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 

@@ -1,4 +1,4 @@
-# Cut AI input token bloat by 80% with clean Markdown
+# Compare HTML and Markdown token counts on the same page
 
 > Part of **ai-coding-agent-tips**: verified fixes and a zero-dependency local config auditor for Claude Code, Codex, Cursor, and MCP. [Browse the full index and 1-command linter in README](../README.md) (MIT).
 
@@ -8,7 +8,7 @@
 
 Pasting raw HTML web pages or uploading text-heavy PDFs directly into an AI coding agent burns most of your context window on layout noise instead of facts.
 
-In Cloudflare's Markdown for Agents benchmark, the exact same web page consumed 16,180 tokens in raw HTML versus 3,150 tokens in Markdown (an 80% reduction, 5.1x density). Even a single HTML heading (`<h2 class="section-title" id="about">About Us</h2>`) burned 12 to 15 tokens compared to roughly 3 tokens for `## About Us`.
+In Cloudflare's Markdown for Agents benchmark of one blog post, that single web page consumed 16,180 tokens in raw HTML versus 3,150 tokens in Markdown (an 80% reduction for that tested page). Even a single HTML heading (`<h2 class="section-title" id="about">About Us</h2>`) burned 12 to 15 tokens compared to roughly 3 tokens for `## About Us`.
 
 Uploading text PDFs adds a second hidden tax. Anthropic's Claude Platform PDF Support docs note that every PDF page consumes 1,500 to 3,000 text tokens plus up to 1,568 visual image tokens because each page is also rendered as an image. As irrelevant tokens accumulate, model recall degrades through context rot.
 
