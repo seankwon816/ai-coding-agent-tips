@@ -2,7 +2,7 @@
 
 # AI Coding Agent Tips & Config Auditor
 
-**Zero-dependency local security auditor, drop-in `AGENTS.md` / `CLAUDE.md` rules, and doc-verified fixes for Claude Code, OpenAI Codex CLI, Cursor, and MCP servers.**
+**Run a one-time local check or browse 56 documented fixes for AI coding agents. For a reusable command, see [claude-config-audit](https://github.com/sjksystems/claude-config-audit).**
 
 [![CI](https://github.com/sjksystems/ai-coding-agent-tips/actions/workflows/ci.yml/badge.svg)](https://github.com/sjksystems/ai-coding-agent-tips/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -17,9 +17,7 @@
 
 ## Pick Your Starting Point
 
-**1. Read the verified studies and corrections.** In our [1,156-repo before-and-after scan](reports/2026-12-25/README.md), 197 of 635 repos with MCP configs launched `npx` without an exact version, and active flagged repos showed 2/190 (1.1%) vs 2/178 (1.1%) cleanup. See the [100-repo baseline correction log](reports/2026-12-06/corrections.md) (`12/100` corrected to `24/100`) and the full [reports index](reports/README.md).
-
-**2. Check a repo locally without piping remote code.** Inspect the [pinned script snapshot](https://github.com/sjksystems/ai-coding-agent-tips/blob/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py), download it to a local file, and run it read-only against your project folder:
+**1. Check a repo locally without piping remote code.** Inspect the [pinned script snapshot](https://github.com/sjksystems/ai-coding-agent-tips/blob/2f7bc54b3d606631be2cf983e351436c47db68f3/scripts/audit_agent_configs.py), download it to a local file, and run it read-only against your project folder (or install the same checker as a reusable CLI via [claude-config-audit](https://github.com/sjksystems/claude-config-audit)):
 
 ```sh
 curl -fsSL -o audit.py \
@@ -29,7 +27,9 @@ python3 -IS audit.py /path/to/your-project
 
 Optional integrity check before running (`SHA-256`: `4ddf6427e5c20bc27a62fb5a840846d96769665a3032dbadbea755905356fd67`): run `shasum -a 256 audit.py` (macOS) or `sha256sum audit.py` (Linux).
 
-**3. Copy starter rules or find a fix.** Paste [`rules/AGENTS.minimal-diffs.md`](rules/AGENTS.minimal-diffs.md) into `AGENTS.md` or `CLAUDE.md`, or open the matching category in [Browse by Topic](#browse-by-topic).
+**2. Copy starter rules or find a fix.** Paste [`rules/AGENTS.minimal-diffs.md`](rules/AGENTS.minimal-diffs.md) into `AGENTS.md` or `CLAUDE.md`, or open the matching category in [Browse by Topic](#browse-by-topic).
+
+**3. Read the verified studies and corrections.** Browse the [reports index](reports/README.md) for our [1,156-repo before-and-after scan](reports/2026-12-25/README.md) (197 of 635 repos with MCP configs launched `npx` without an exact version; active flagged repos showed 2/190 vs 2/178 cleanup) and the [100-repo baseline correction log](reports/2026-12-06/corrections.md) (`12/100` corrected to `24/100`).
 
 ## 1-Command Local Audit (Python 3 stdlib, read-only)
 
@@ -178,7 +178,7 @@ Most config audit findings trace back to one of these five issues:
 | MCP | [Route all MCP stdio server logs to stderr so stdout carries JSON-RPC only](tips/mcp-stdio-route-logs-to-stderr.md) | Any non-JSON log line printed to `stdout` breaks newline-delimited MCP `stdio` framing |
 | MCP | [Batch browser MCP form fills and return DOM deltas to cut replay tokens](tips/browser-mcp-batched-dom-deltas.md) | Multi-turn browser MCP form fills replay full ARIA trees each step, reaching 72,614 cumulative tokens |
 | MCP | [Trim agent tool results to a 5-field allowlist to raise solve rate and cut token spend](tips/trim-agent-tool-results-field-allowlist.md) | Raw REST or MCP list JSON payloads flood context with URLs, avatars, and nested metadata |
-| MCP | [Cut MCP tool overhead by 85% with three setup rules](tips/cut-mcp-tool-overhead-with-three-rules.md) | Loading 5+ MCP servers globally injects ~72K-77K schema tokens upfront and drops tool selection accuracy to 49% |
+| MCP | [Use tool search to load MCP tools on demand](tips/cut-mcp-tool-overhead-with-three-rules.md) | In Anthropic's 50+ tool benchmark, preloading MCP schemas consumed ~72K to 77K tokens upfront and lowered Opus 4 tool selection accuracy to 49% |
 | Claude Code | [Gate both MCP skill loads and ReadMcpResourceTool for remote servers](tips/gate-mcp-skills-and-resources-read.md) | Denying MCP skills leaves raw `resources/read` open, and SEP-2640 SHA-256 digests are unsigned |
 | MCP | [Handle stateless MCP 2026-07-28 Streamable HTTP, SSE proxy timeouts, and mirrored headers](tips/mcp-streamable-http-2026-07-28-stateless-sse-headers.md) | MCP 2026-07-28 Streamable HTTP removes Mcp-Session-Id and Last-Event-ID, cancels calls on SSE disconnect, and requires mirrored headers (-32020) |
 | Claude Code | [Pause destructive AI tool calls with MCP Elicitation confirmation pop-ups](tips/mcp-elicitation-confirmation-popup.md) | Prompt rules cannot freeze destructive tool calls; use MCP Elicitation Form Mode and URL Mode to pause on the server with an explicit confirmation pop-up |
@@ -199,7 +199,7 @@ Most config audit findings trace back to one of these five issues:
 | Any agent | [Separate AI project memory with a three-layer setup](tips/separate-ai-project-memory-three-layer-setup.md) | Global AI memory loads into every conversation thread |
 | Any agent | [Pack three context blocks instead of polishing prompt wording](tips/pack-three-context-blocks-instead-of-polishing-prompts.md) | Generic or invented answers come from missing facts, examples, and boundaries rather than weak prompt adjectives |
 | Claude Code | [Scope ANTHROPIC_API_KEY inline to spend monthly Claude API credits with claude -p](tips/scope-anthropic-api-key-inline-for-monthly-credits.md) | Monthly API credits expire unused while a global `ANTHROPIC_API_KEY` overrides your interactive subscription |
-| Any agent | [Cut AI input token bloat by 80% with clean Markdown](tips/convert-raw-html-and-pdfs-to-clean-markdown.md) | Pasting raw HTML web pages or uploading text-heavy PDFs directly into an AI coding agent burns most of your context window on layout noise instead of facts |
+| Any agent | [Compare HTML and Markdown token counts on the same page](tips/convert-raw-html-and-pdfs-to-clean-markdown.md) | Raw HTML layout markup and text-heavy PDFs add noise to agent context; Cloudflare measured 16,180 HTML tokens vs 3,150 Markdown tokens on one blog post |
 | Claude Code | [Pin Claude Code promptCacheTtl to 1h when sessions spill into usage credits](tips/pin-claude-code-prompt-cache-ttl-for-usage-credits.md) | Subscription overage credits and subagents drop Claude Code prompt cache TTL from 1h to 5m, triggering cold uncached rebuilds after short breaks |
 | Claude / AGENTS.md | [Stop Claude Code auto-compact from wiping path rules with three commands](tips/stop-autocompact-rule-loss-3-commands.md) | On native 1M-window models, Claude Code waits until about 967K tokens to auto-compact by default |
 | Claude / AGENTS.md | [Replace bloated AGENTS.md and CLAUDE.md files with path-scoped rules](tips/path-scoped-rules-cut-agents-md-cost.md) | Bloated root context files raise inference cost 20% to 23% with 0/198 always-on skill opens; `.claude/rules/*.md` with YAML `paths:` lifts pass rates +55.0 pts |
@@ -207,7 +207,7 @@ Most config audit findings trace back to one of these five issues:
 | Claude Code | [Set CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS to 0 when you only want isolated subagents](tips/disable-agent-teams-flag-for-named-subagents.md) | Leaving `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1` turns named subagents into full teammates without asking, drops frontmatter worktree isolation, and adds a 7x plan-mode token multiplier |
 | Local AI / Mac | [Run 4-bit local models with Apple MLX unified memory on 16GB Macs](tips/apple-mlx-4bit-local-ai-16gb-mac.md) | Separate memory copies stall local models on 16GB laptops; Apple MLX shares unified memory across CPU and GPU while 4-bit weights shrink model RAM to roughly 1/4 of FP16 |
 | Any agent | [Cut frontier agent harness cost with a self-timed shell and editable transcript](tips/cut-frontier-agent-harness-cost-with-minimal-shell-loop.md) | Heavy harnesses lift lower-tier models 5.1 to 6.7 pts but drop frontier scores 5.1 pts at nearly 2x cost; use a self-timed shell, editable transcript, and cost meter |
-| Codex / ChatGPT | [Stretch shared ChatGPT and Codex limits up to 20x with a 2-line fast profile](tips/split-chatgpt-codex-shared-quota-fast-profile.md) | Split Codex into a 2-line GPT-6 Luna fast profile and use ChatGPT Instant chat to stretch December 2026 shared usage limits up to 20x |
+| Codex / ChatGPT | [Check shared ChatGPT and Codex usage before choosing a profile](tips/split-chatgpt-codex-shared-quota-fast-profile.md) | ChatGPT and Codex share one 5-hour allowance; OpenAI's published ranges differ sharply between GPT-6.3 Astra (18 to 150) and a GPT-6 Luna fast profile (350 to 3,000) |
 | Any agent | [Retest coding-agent harnesses with a one-tool shell lane when models update](tips/retest-coding-agent-harness-with-shell-lane.md) | Across 350 tasks four harnesses scored within 6 points while cost swung more than 2x ($2.33 to $5.33); run a two-lane shell check when models update |
 
 </details>
@@ -224,7 +224,7 @@ Most config audit findings trace back to one of these five issues:
 | Any agent | [Surgical changes rule](tips/surgical-changes-rule.md) | 3-line fixes that come back as 300-line diffs |
 | Any agent | [Split coding-agent commits into prep and logic phases](tips/split-agent-commits-two-phases.md) | Oversized agent diffs that mix renames and formatting into feature logic |
 | Claude Code | [.worktreeinclude and worktree.baseRef](tips/worktreeinclude-and-baseref.md) | New worktrees with no `.env` that start from `main` |
-| Claude Code | [Block unfinished agent edits with Stop hook exit code 2 before PR review](tips/stop-hook-exit-2-pre-review-gates.md) | AI coding PRs are 154% larger and carry up to 2.74x more security flaws, stalling human code review |
+| Claude Code | [Block unfinished agent edits with Stop hook exit code 2 before PR review](tips/stop-hook-exit-2-pre-review-gates.md) | Faros AI measured pull request size across 1,255 teams (+154% average size), and CodeRabbit examined security issues in a separate sample of 470 pull requests |
 | Any agent | [Put a deterministic fail-before-fix proof gate ahead of human PR review](tips/deterministic-pr-proof-gates-review-bottlenecks.md) | 655-firm and 500k-dev studies show code review stalls and releases lag when vacuous agent PRs pass green CI |
 | Any agent | [Real AI agent vs. workflow: the 3-check architecture test](tips/real-ai-agent-vs-workflow-three-check-test.md) | Labeling a multi-step prompt chain an "agent" ships unpredictable loops where a fixed workflow is faster and safer |
 | Claude Code | [Nest worktree.bgIsolation inside the worktree object in settings.json](tips/nest-worktree-bg-isolation-settings.md) | Top-level `bgIsolation` and `baseRef` keys are ignored unless nested inside `"worktree": { ... }` |

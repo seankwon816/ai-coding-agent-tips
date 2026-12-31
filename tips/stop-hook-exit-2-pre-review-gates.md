@@ -6,7 +6,7 @@
 
 ## What goes wrong
 
-AI coding PRs are 154% larger and carry up to 2.74x more security flaws, stalling human code review. Telemetry from over 10,000 developers across 1,255 teams at Faros AI shows PR review time climbing 91% and bugs per developer rising 9% as batch sizes grow. In CodeRabbit's audit of 470 open-source GitHub PRs, AI-assisted PRs averaged 10.83 issues versus 6.45 for human PRs, and DORA found each 25% rise in AI adoption tracked a 7.2% drop in delivery stability. When teams add a Claude Code hook to check types or tests before review, returning Unix exit code 1 fails open because Claude Code treats exit code 1 without valid JSON as a non-blocking error.
+Faros AI measured pull request size across telemetry from over 10,000 developers in 1,255 teams, finding a 154% rise in average PR size, a 91% rise in review time, and a 9% rise in bugs per developer as batch sizes grew. CodeRabbit examined security and quality issues in a separate sample of 470 open-source GitHub pull requests, where AI-assisted PRs averaged 10.83 issues versus 6.45 for human PRs (including up to 2.74x higher security flaw rates in that sample), and DORA found each 25% rise in AI adoption tracked a 7.2% drop in delivery stability. When teams add a Claude Code hook to check types or tests before review, returning Unix exit code 1 fails open because Claude Code treats exit code 1 without valid JSON as a non-blocking error.
 
 ## Fix
 
